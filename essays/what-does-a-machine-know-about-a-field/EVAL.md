@@ -80,3 +80,8 @@
 ### Editorial Verification
 - **Playwright (`editorial_final`):** `0` console errors, `0` failed requests, `0` broken images, `0px` horizontal overflow across `desktop-dark` (`1280×900`), `desktop-light` (`1280×900`), `mobile-dark` (`390×844`), and `mobile-light` (`390×844`). All 8 interactive figures and 41 interactive controls verified functional.
 - **Scientific accuracy preserved:** All exact metrics, bootstrap CIs, calibration thresholds, WOFOST deltas, causal cutoff queries, and dossier IDs remain intact inside the interactive figures and 7 expandable `<details class="tech-note">` sections.
+
+### Final Adult Editorial Pass (Published)
+- **Word Count:** `802 words` (`-51.0%` vs original `1,638`; `-137 words` vs prior `939`-word pass).
+- **Refinements:** Removed forced analogies and unsupported generalizations about other agricultural AI systems; explicitly introduced `spectral bands`, `foundation models`, `uncertainty`, `abstention`, `provenance`, and `temporal leakage` before applying them to TerraDune; distinguished TerraDune's 10 PASTIS bands (10 m) from Sentinel-2's full 13-band instrument; clarified near-infrared vs red reflectance in NDVI and optical surface sensing vs subsurface soil hydrology/rooting depth in WOFOST.
+- **Playwright (`final_adult_pass`):** `0` errors, `0` broken images, `0px` overflow across desktop and mobile in both themes; zero visual/figure/tech-note changes.
