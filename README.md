@@ -2,7 +2,7 @@
 
 **Data Engineer** with 4+ years of production experience building cloud lakehouses, ETL/ELT pipelines, and analytics platforms on **Microsoft Azure**, **Microsoft Fabric**, **Databricks**, **Snowflake**, **PySpark**, **Delta Lake**, **SQL**, **dbt**, and **Apache Airflow** — extended into applied AI, agentic tooling, and geospatial engineering.
 
-Toronto, Canada &nbsp;·&nbsp; [Site & Writing](https://sathwikio.github.io/sathwikio/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) &nbsp;·&nbsp; [Email](mailto:sathwik.golamari8@gmail.com)
+Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp;·&nbsp; [Writing](https://sathwikio.github.io/sathwikio/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) &nbsp;·&nbsp; [Email](mailto:sathwik.golamari8@gmail.com)
 
 ## Certifications
 
