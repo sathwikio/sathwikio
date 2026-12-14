@@ -44,7 +44,7 @@ Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp
 ## Flagship Work
 
 ### 1. [Grocery Intelligence Index (GII)](https://github.com/sathwikio/GII-Grocery-Intelligence-Index) — Canadian Food Inflation Lakehouse
-*Portfolio Project · Data & Analytics Engineering* &nbsp;·&nbsp; [Repository](https://github.com/sathwikio/GII-Grocery-Intelligence-Index)
+*Data & Analytics Engineering* &nbsp;·&nbsp; [Repository](https://github.com/sathwikio/GII-Grocery-Intelligence-Index)
 
 <a href="https://github.com/sathwikio/GII-Grocery-Intelligence-Index">
   <img src="https://raw.githubusercontent.com/sathwikio/GII-Grocery-Intelligence-Index/main/docs/images/dashboard_macro_trends.png" alt="Grocery Intelligence Index dashboard displaying Canadian cumulative food price inflation and historical eras" width="100%" />
@@ -57,7 +57,7 @@ Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp
 ---
 
 ### 2. [Insurance Data Reliability Control Room](https://github.com/sathwikio/insurance-data-reliability-control-room) — Lakehouse Observability & Bounded AI Triage
-*Portfolio Project · Data & AI Engineering* &nbsp;·&nbsp; [Repository](https://github.com/sathwikio/insurance-data-reliability-control-room) &nbsp;·&nbsp; [Live Dashboard](https://insurance-data-reliability-control.vercel.app)
+*Data & AI Engineering* &nbsp;·&nbsp; [Repository](https://github.com/sathwikio/insurance-data-reliability-control-room) &nbsp;·&nbsp; [Live Dashboard](https://insurance-data-reliability-control.vercel.app)
 
 <a href="https://insurance-data-reliability-control.vercel.app">
   <img src="https://raw.githubusercontent.com/sathwikio/insurance-data-reliability-control-room/main/docs/screenshots/databricks-dashboard.png" alt="Insurance Data Reliability Control Room Databricks dashboard showing pipeline health, freshness delay, and investigation queue" width="100%" />
