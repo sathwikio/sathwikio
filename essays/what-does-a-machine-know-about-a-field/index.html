@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does a machine know about a field? — TerraDune</title>
+<meta name="description" content="Earth observation, geospatial foundation models, physical simulation and the boundaries of machine knowledge.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f7f5ed;--fg:#252820;--muted:#70695f;--line:#d8d3c7;--accent:#a46136;
+  --surface:#fdfbf5;--surface-2:#f0ece1;--active-bg:#efe0d1;--active-fg:#794323;--active-bd:#b98b68;
+  --obs:#2563eb;--der:#0f766e;--ai:#b45309;--sim:#6d28d9;--err:#b91c1c;
+}
+html[data-theme="dark"]{
+  --paper:#30302e;--bg:#30302e;--ink:#f7f5ed;--fg:#f7f5ed;--copper:#c48b60;--accent:#c48b60;
+  --muted:#c1bbb0;--line:#53514c;--surface:#383734;--surface-2:#272624;
+  --active-bg:#594639;--active-fg:#f7f5ed;--active-bd:#c48b60;
+  --obs:#60a5fa;--der:#2dd4bf;--ai:#f59e0b;--sim:#a78bfa;--err:#f87171;
+  color-scheme:dark;
+}
+html[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.72 Georgia,'Times New Roman',serif;overflow-x:clip}
+code{overflow-wrap:anywhere}
+main{max-width:760px;margin:auto;padding:35px 25px 90px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.05;letter-spacing:-.045em;font-weight:500;margin:36px 0 18px}
+h2{font-size:30px;line-height:1.2;font-weight:500;letter-spacing:-.025em;margin:58px 0 20px}
+p{margin:19px 0}
+a{color:var(--accent);text-underline-offset:3px}
+.meta,figcaption,button,.readout,svg text,nav,.tag,.legend,.stat-k,.stat-v,.claim-meta,.cbar-labels{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.meta{color:var(--muted)}
+.dek{font-size:23px;line-height:1.4;color:var(--muted)}
+nav{border-bottom:1px solid var(--line);padding:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.nav-right{display:flex;align-items:center;gap:16px}
+#theme-toggle{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:4px;padding:4px 9px;font:16px/1.4 system-ui;cursor:pointer}
+#theme-toggle:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+figure{margin:36px 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+figcaption{color:var(--muted);margin-top:13px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--fg);font-size:13px}
+svg .small{font-size:11.5px;fill:var(--muted)}
+svg .node{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+svg .edge{stroke:var(--muted);stroke-width:1.3;fill:none;opacity:.7}
+svg .active{fill:var(--active-bg);stroke:var(--accent);stroke-width:2}
+svg .bar{fill:var(--accent)}
+svg .bar-muted{fill:var(--muted);opacity:.55}
+svg [tabindex]{cursor:pointer}
+svg [tabindex]:hover{opacity:.82}
+svg [tabindex]:focus{outline:2px solid var(--accent)}
+button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:6px 11px;cursor:pointer;border-radius:2px}
+button[aria-pressed="true"]{background:var(--active-bg);color:var(--active-fg);border-color:var(--active-bd)}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.readout{min-height:24px;margin-top:11px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+footer{font-size:15px;color:var(--muted);line-height:1.6}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.raster-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.raster-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px}
+.raster-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:3px;image-rendering:pixelated}
+.raster-label{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:var(--muted);font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
+.cbar{height:6px;border-radius:3px;margin-top:7px}
+.cbar-ndvi{background:linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)}
+.cbar-heat{background:linear-gradient(90deg,#1d1b26,#5c2d91,#c0392b,#f39c12,#fef3c7)}
+.cbar-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px}
+.split-fig{display:grid;grid-template-columns:minmax(0,256px) minmax(0,1fr);gap:16px;align-items:start}
+.legend{display:flex;flex-wrap:wrap;gap:6px 11px;margin-top:9px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:9px;height:9px;border-radius:2px;display:inline-block;flex-shrink:0}
+.swatch-hatch{background:repeating-linear-gradient(45deg,#9ca3af,#9ca3af 2px,#374151 2px,#374151 4px)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat-box{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+.stat-k{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.stat-v{color:var(--fg);font-size:13.5px;font-weight:600;margin-top:2px}
+.claim-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.claim-item{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;color:var(--fg);font:15px/1.48 Georgia,serif}
+.claim-item[aria-pressed="true"]{background:var(--active-bg);border-color:var(--active-bd)}
+.claim-item.rejected{border-left-color:var(--err)}
+.claim-item.obs{border-left-color:var(--obs)}
+.claim-item.der{border-left-color:var(--der)}
+.claim-item.ai{border-left-color:var(--ai)}
+.claim-item.sim{border-left-color:var(--sim)}
+.claim-meta{color:var(--muted);margin-bottom:3px;font-size:11px;display:flex;justify-content:space-between;gap:8px}
+.twin-frame{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.twin-frame img{width:100%;height:auto;display:block}
+.scrubber{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)}
+.hidden{display:none !important}
+@media(max-width:620px){
+  main{padding:22px 18px 64px}
+  body{font-size:18px}
+  h2{margin-top:42px;font-size:26px}
+  .raster-grid,.split-fig{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('sathwik-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+</head>
+<body>
+<main>
+<nav>
+  <a href="../../" style="text-decoration:none;font-weight:bold">sathwik.</a>
+  <div class="nav-right">
+    <a href="https://terradune.vercel.app">TerraDune ↗</a>
+    <button type="button" id="theme-toggle" aria-label="Switch color theme">☀</button>
+  </div>
+</nav>
+
+<h1>What does a machine know about a field?</h1>
+<p class="dek">Earth observation, geospatial foundation models, physical simulation and the boundaries of machine knowledge.</p>
+<p class="meta">Sathwik Golamari · December 2026</p>
+<hr>
+
+<p>From orbit, a field of corn in Alsace is not corn. It is a grid of 10-meter pixels, each recording how much light bounced off the ground across ten wavelengths of the electromagnetic spectrum.</p>
+
+<p>Turning those reflectance numbers into a crop label, a yield estimate or an agronomic recommendation requires crossing several distinct boundaries. Most agricultural AI demos blur those boundaries together. A satellite image goes in, a confident answer comes out, and nobody can tell which parts were measured, which parts were guessed by a neural network and which parts were assumed by a simulator.</p>
+
+<p>I built <a href="https://github.com/sathwikio/terradune">TerraDune</a> to see what happens when you keep those boundaries explicit from end to end. Every result in this essay comes from a 100-patch stratified subset of the <a href="https://zenodo.org/records/5012942">PASTIS</a> Sentinel-2 benchmark across four regions of France, anchored on a single 1.28 km × 1.28 km patch in Alsace called <code>patch_40393</code>.</p>
+
+<h2>Observation before prediction</h2>
+
+<p>Before any model runs, there is a simpler problem: Europe is cloudy. A Sentinel-2 time series taken on fixed calendar intervals contains clouds, cloud shadows and snow that corrupt spectral signatures.</p>
+
+<p>In the 100-patch benchmark (600 selected frames across six timesteps per patch), chronological sampling left 19.74% of pixels invalid on average, and 17.17% of frames were more than half obscured. Quality-aware screening replaced 282 of those 600 frames (47.0%) with cleaner nearby passes, dropping the mean invalid fraction from 19.74% to 0.36%.</p>
+
+<p>Clean pixels come with a temporal cost. Replaced frames shifted by an average of 16.33 days from their target date, and on Alsace <code>patch_40393</code> the first October pass shifted by 50 days. Even at the observation layer, the data is already a trade-off between sky clarity and timing.</p>
+
+<figure>
+  <div class="controls" id="fig1-modes">
+    <button type="button" id="f1-imagery" aria-pressed="true">Patch 40393 imagery</button>
+    <button type="button" id="f1-clouds" aria-pressed="false">Cloud screening (4 tiles)</button>
+  </div>
+  <div id="f1-imagery-pane">
+    <div class="controls" id="f1-dates"></div>
+    <div class="raster-grid">
+      <div class="raster-card">
+        <img id="f1-rgb" src="assets/patch_40393_rgb_2019-06-19.png" alt="Sentinel-2 true-color RGB composite of Alsace patch 40393 on 2019-06-19" width="256" height="256" decoding="async">
+        <div class="raster-label"><span>Sentinel-2 RGB (B4/B3/B2)</span><span id="f1-rgb-date">2019-06-19</span></div>
+      </div>
+      <div class="raster-card">
+        <img id="f1-ndvi" src="assets/patch_40393_ndvi_2019-06-19.png" alt="Derived NDVI vegetation index map of Alsace patch 40393 on 2019-06-19" width="256" height="256" decoding="async">
+        <div class="raster-label"><span>Derived NDVI (NIR − Red) / (NIR + Red)</span><span id="f1-ndvi-val">mean 0.556</span></div>
+        <div class="cbar cbar-ndvi" aria-hidden="true"></div>
+        <div class="cbar-labels"><span>0.0 bare / soil</span><span>0.4 emerging</span><span>0.8+ dense canopy</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="f1-clouds-pane" class="hidden">
+    <svg id="f1-cloud-svg" viewBox="0 0 600 250" role="img" aria-label="Invalid pixel fraction before and after quality-aware cloud screening across four French Sentinel-2 tiles"></svg>
+  </div>
+  <div class="readout" id="f1-readout" aria-live="polite"></div>
+  <figcaption>01 / Real Sentinel-2 observations for Alsace patch_40393 (EPSG:2154, 10 m resolution) and quality-aware cloud screening across 100 PASTIS patches (600 frames).</figcaption>
+</figure>
+
+<p>From the ten Sentinel-2 bands, TerraDune derives seven spectral indices: NDVI, NDWI, NDMI, EVI, NDRE1, NBR and BSI. In feature importance audits, red-edge bands (<code>RED_EDGE_1</code>, <code>RED_EDGE_2</code>) and moisture indices (<code>NDMI</code>, <code>SWIR_1</code>) mattered more than visible greenness alone. Still, none of these indices is a crop label. They are ratios of reflected light.</p>
+
+<h2>Trees against a foundation model</h2>
+
+<p>To test how much spatial pretraining actually helps on a small labeled dataset, I compared two very different models on the exact same 60 / 20 / 20 stratified split (303,052 valid test pixels in Fold 5, audited for zero spatial overlap in native <code>EPSG:2154</code>).</p>
+
+<p>The first is a pixel-level LightGBM classifier trained on the ten spectral bands, seven indices and temporal summaries. It sees no neighboring pixels at all. The second is <a href="https://github.com/IBM/terramind">TerraMind 1.0 Small</a>, an Earth observation foundation model from IBM and ESA, fine-tuned on a Tesla T4 GPU with day-of-year attention and weighted cross-entropy.</p>
+
+<p>Neither model won outright. On pooled Test Fold 5 pixels (M3 preserved checkpoints), LightGBM beat fine-tuned TerraMind in overall accuracy (73.21% vs 70.84%) and pooled macro mIoU (0.3503 vs 0.3013). Yet across the 20 individual test patches, TerraMind beat LightGBM in mean per-patch mIoU (0.2701 vs 0.2430 in M3; in M2's paired bootstrap across the same 20 patches, TerraMind led by +0.0264, 95% CI [0.0045, 0.0485]).</p>
+
+<figure>
+  <div class="controls" id="f2-controls"></div>
+  <svg id="f2-svg" viewBox="0 0 600 250" role="img" aria-label="Benchmark comparison of LightGBM, fine-tuned TerraMind, and the frozen uncertainty-gated router"></svg>
+  <div class="readout" id="f2-readout" aria-live="polite">Select a metric or bar to inspect the measured result.</div>
+  <figcaption>02 / Test Fold 5 comparison (303,052 valid pixels across 20 patches, preserved v0.4.0 checkpoints) and 4-fold leave-one-region-out (LORO) generalization.</figcaption>
+</figure>
+
+<p>Looking at field boundaries explains why. LightGBM makes sharper per-pixel decisions (boundary recall 79.29%, boundary F1 0.6351), but it over-fragments fields with salt-and-pepper noise (boundary density ratio 1.71×). TerraMind produces spatially coherent parcels (0.75× boundary density), at the cost of rounding corners and missing thin strips.</p>
+
+<p>When both models were tested on completely unseen French regions in 4-fold leave-one-region-out (LORO) evaluation, both degraded sharply: macro mIoU fell to 0.2167 for LightGBM and 0.2171 for TerraMind. A 60-patch training set does not magically generalize across climates, even with a foundation model backbone.</p>
+
+<h2>Agreement, uncertainty and abstention</h2>
+
+<p>Because LightGBM and TerraMind fail in different ways, their disagreement turns out to be a strong signal. Across all 303,052 valid pixels in Test Fold 5, the two models agreed on 73.69% of pixels and disagreed on 26.31%.</p>
+
+<p>When they agreed, accuracy was 84.48%. When they disagreed, accuracy collapsed to 49.00%.</p>
+
+<p>I froze a simple uncertainty-gated router on Validation Fold 4—with zero tuning on Test Fold 5—that blends both models by per-class F1 capability and abstains whenever predictive entropy exceeds 0.72, top probability falls below 0.35, or Jensen-Shannon divergence exceeds 0.25. Abstained pixels are written as an explicit sentinel value (<code>255</code>) rather than a forced guess.</p>
+
+<figure>
+  <div class="controls" id="f3-layers"></div>
+  <div class="split-fig">
+    <div class="raster-card">
+      <img id="f3-map" src="assets/patch_40393_ai_routed.png" alt="Uncertainty-gated crop classification map of patch 40393 with abstained pixels hatched" width="256" height="256" loading="lazy" decoding="async">
+      <div class="raster-label"><span id="f3-map-title">Routed + Abstained (255)</span><span id="f3-map-stat">7.97% abstained</span></div>
+      <div class="legend" id="f3-legend">
+        <span><i class="swatch" style="background:#f28e2b"></i>Corn</span>
+        <span><i class="swatch" style="background:#a8d582"></i>Meadow</span>
+        <span><i class="swatch" style="background:#e6b84c"></i>Winter wheat</span>
+        <span><i class="swatch" style="background:#d8dce0"></i>Background</span>
+        <span><i class="swatch swatch-hatch"></i>Abstained</span>
+      </div>
+      <div id="f3-heat-scale" class="hidden">
+        <div class="cbar cbar-heat" aria-hidden="true"></div>
+        <div class="cbar-labels" id="f3-heat-labels"><span>0.0 low</span><span>0.5 moderate</span><span>1.0 high</span></div>
+      </div>
+    </div>
+    <div>
+      <svg id="f3-curve" viewBox="0 0 360 250" role="img" aria-label="Accuracy versus coverage trade-off across 303,052 valid pixels in Test Fold 5"></svg>
+    </div>
+  </div>
+  <div class="readout" id="f3-readout" aria-live="polite"></div>
+  <figcaption>03 / Left: real pixel-level maps for patch_40393 (90.96% model agreement, 7.97% abstention). Right: cumulative accuracy-versus-coverage curve derived from the 9 populated empirical calibration bins (of 10) in Test Fold 5 (303,052 pixels).</figcaption>
+</figure>
+
+<p>At full coverage, the combined router already beats both individual models (75.15% accuracy, 0.3531 macro mIoU, ECE 0.0616). Allowing it to abstain on 21.58% of pixels lifts accepted accuracy to 82.96% and macro mIoU to 0.4358. Saying "I do not know" on the hardest fifth of the map buys nearly eight points of accuracy.</p>
+
+<h2>Four kinds of information in DuckDB</h2>
+
+<p>Once a system combines satellite frames, derived indices, neural predictions and physical simulations, the main engineering risk is letting a guess quietly pass as a measurement.</p>
+
+<p>TerraDune stores all patch state in a local DuckDB database backed by GeoParquet, with SHA-256 artifact digests and strict provenance tags. Every record belongs to exactly one of four categories: <code>Observed</code>, <code>Derived</code>, <code>AI-Estimated</code> or <code>Simulated</code>.</p>
+
+<figure>
+  <svg id="f4-svg" viewBox="0 0 600 300" role="img" aria-label="Four strictly separated evidence categories linked through DuckDB spatiotemporal memory"></svg>
+  <div class="readout" id="f4-readout" aria-live="polite">Select an evidence category or the memory layer to inspect its contract.</div>
+  <figcaption>04 / Provenance separation inside TerraDune. Downstream layers reference upstream artifacts by ID, but cannot upgrade an estimate into an observation.</figcaption>
+</figure>
+
+<p>DuckDB turned out to be a practical fit for spatiotemporal memory. In the M3 benchmark, querying patch history, lineage registries and cutoff-filtered views took milliseconds locally with zero database server, while keeping every artifact hashable and reproducible.</p>
+
+<h2>Simulating a crop with WOFOST</h2>
+
+<p>Optical satellites see the canopy from above, not the roots below. To test whether physical crop modeling adds useful structure, I coupled <a href="https://pcse.readthedocs.io/">PCSE / WOFOST 7.2</a> to 365 days of real 2019 <a href="https://power.larc.nasa.gov/">NASA POWER</a> daily agroclimatology for Alsace <code>patch_40393</code> (48.01°N, 7.38°E).</p>
+
+<p>On <code>patch_40393</code>, the frozen router estimated 38.1% Corn among accepted pixels. TerraDune treats that strictly as an AI-estimated crop presence, never as a verified farmer declaration, and runs four deterministic historical reconstructions using a reference grain maize cultivar (<code>Grain_maize_201</code>): a potential baseline, a medium-loam water-limited reference, a 15-day late sowing scenario, and a sandy-loam soil sensitivity run (<code>EC2</code> sandy loam with 80 cm rooting depth vs 100 cm).</p>
+
+<figure>
+  <div class="controls" id="f5-vars"></div>
+  <div class="controls" id="f5-scens"></div>
+  <svg id="f5-svg" viewBox="0 0 600 254" role="img" aria-label="WOFOST 7.2 daily crop simulation trajectories for patch 40393 across four scenarios"></svg>
+  <div class="scrubber">
+    <span>Date</span>
+    <input type="range" id="f5-slider" min="0" max="55" value="34" aria-label="Scrub simulation date" aria-valuetext="2019-07-24">
+    <span id="f5-day-label">2019-07-24</span>
+  </div>
+  <div class="stats-row" id="f5-stats"></div>
+  <div class="readout" id="f5-readout" aria-live="polite"></div>
+  <figcaption>05 / Recorded 2019 WOFOST 7.2 daily trajectories for patch_40393 (0.00 cm water-balance residual, exact deterministic replay). On LAI view, right axis plots observed patch-mean Sentinel-2 NDVI (all crops; Corn is 38.1% of accepted pixels). Uncalibrated reconstructions—not measured harvest yields.</figcaption>
+</figure>
+
+<p>Switching from potential production (11,504.5 kg/ha) to the water-limited medium-loam reference reduces final storage organ weight by only −1.90% (11,285.9 kg/ha). Relative to that water-limited reference, delaying sowing by 15 days shifts it by −2.73% (10,977.4 kg/ha), while changing the assumed soil and rooting profile to sandy loam drops it by −24.05% (8,571.4 kg/ha, a 2.7-tonne drop across a 2.9-tonne total scenario span).</p>
+
+<p>That 2.7-tonne swing from an unobserved soil profile is why TerraDune refuses to call a simulation output a yield measurement. Without field-level soil texture, cultivar and irrigation records, a physical simulator explores plausible trajectories; it does not certify a harvest.</p>
+
+<h2>Time travel and historical cutoffs</h2>
+
+<p>A common failure in geospatial backtesting is accidental lookahead: asking what a system knew in June while quietly letting it read August satellite passes or December weather.</p>
+
+<p>Every artifact in TerraDune carries both its measurement date and a causal availability timestamp (<code>available_at</code> and <code>observation_cutoff_date</code>). In the recorded mid-season cutoff audit (<code>as_of_date = 2019-06-30</code>, dossier <code>dos_209b3c09871979de</code>), DuckDB returned zero observed, zero AI-estimated and zero simulated rows because the screened multi-temporal bundle was only finalized after the August 28 pass and full-year weather ran through December 31. The reasoner cannot cite what was not yet causally available.</p>
+
+<figure>
+  <div class="controls" id="f6-cutoffs"></div>
+  <svg id="f6-svg" viewBox="0 0 600 232" role="img" aria-label="Historical observation cutoff timeline showing measurement dates versus causal availability for patch 40393"></svg>
+  <div class="readout" id="f6-readout" aria-live="polite"></div>
+  <figcaption>06 / Causal cutoff isolation for patch_40393. Select a cutoff date or click any timeline event to inspect acquisition timing versus causal dossier availability.</figcaption>
+</figure>
+
+<h2>Reasoning without an LLM</h2>
+
+<p>It is tempting to put a large language model on top of a database like this and let it write agronomic summaries. I deliberately did not.</p>
+
+<p>TerraDune's System 2 layer is a deterministic Python reasoner (<code>DeterministicAgriculturalReasoner</code>). It reads the DuckDB records for a patch, assembles a structured <code>EvidenceDossier</code> in 11.67 ms, attaches exact artifact IDs to every claim, and enforces explicit negative rules against overclaiming.</p>
+
+<p>Across 20 test patches in M3, the reasoner generated 20/20 schema-valid dossiers with 1.0 citation completeness and rejected 100/100 unsupported hypotheses. On <code>patch_40393</code> with WOFOST coupled, it emitted 11 active claims and rejected all five unsupported test hypotheses.</p>
+
+<figure>
+  <div class="controls">
+    <button type="button" id="f7-sup" aria-pressed="true">Supported claims (4 layers)</button>
+    <button type="button" id="f7-rej" aria-pressed="false">Rejected hypotheses (5 / 5)</button>
+  </div>
+  <div class="claim-list" id="f7-list"></div>
+  <div class="readout" id="f7-readout" aria-live="polite"></div>
+  <figcaption>07 / Actual claims, IDs and rejected hypotheses from patch_40393_full_dossier.json (SHA-256 verified, 11.67 ms deterministic execution, zero LLM calls).</figcaption>
+</figure>
+
+<p>An LLM could certainly paraphrase these dossiers into friendlier prose later. Keeping the reasoning itself deterministic means the guardrails cannot be talked out of rejecting a disease diagnosis from an NDVI dip.</p>
+
+<h2>The digital twin and what remains unsolved</h2>
+
+<p>To make these layers inspectable without running Python, TerraDune exports a static bundle of rasters, trajectories and dossiers into a React and MapLibre GL JS viewer draped over <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrarium</a> elevation tiles. Ground truth labels are excluded from the exported bundle so the viewer behaves like a real inference environment.</p>
+
+<figure>
+  <div class="controls" id="f8-modes"></div>
+  <div class="twin-frame">
+    <img id="f8-img" src="assets/twin-explorer.jpg" alt="TerraDune Explorer mode showing 3D draped crop classification map over Alsace terrain" width="1440" height="900" loading="lazy" decoding="async">
+  </div>
+  <div class="readout" id="f8-readout" aria-live="polite"></div>
+  <figcaption>08 / Real screenshots from the deployed TerraDune v1.0.0 digital twin (<a href="https://terradune.vercel.app">terradune.vercel.app</a>). Switch views to inspect Explorer, True Color, Research Dossier and Cutoff Isolation modes.</figcaption>
+</figure>
+
+<p>TerraDune is a research prototype, and its limits are straightforward. The ML benchmarks cover 100 stratified patches rather than all 2,433 PASTIS patches, and PASTIS spans only a single agricultural year, so cross-year temporal holdout is not possible. Because the preserved M2 checkpoints were trained across all four French regions, M3 regional LORO evaluation is explicitly marked unavailable rather than faked with in-region weights.</p>
+
+<p>The physical simulation has clear boundaries too. WOFOST is coupled to a single hero patch under assumed soil and cultivar parameters, and NASA POWER weather is gridded reanalysis (0.5° × 0.625° meteorology, 1.0° solar irradiance), not a field weather station.</p>
+
+<p>Building the pipeline end to end changed how I think about geospatial AI. Getting a model to label a 10-meter pixel is the easy part. Knowing when two models disagree, refusing to guess on the ambiguous fifth of the map, and keeping measured reflectance separate from simulated yield is what makes a machine's knowledge of a field honest.</p>
+
+<hr>
+<footer>
+  <p>
+    <a href="https://terradune.vercel.app">TerraDune Explorer</a> ·
+    <a href="https://github.com/sathwikio/terradune">Source repository</a> ·
+    <a href="https://zenodo.org/records/5012942">PASTIS dataset (Garnot &amp; Landrieu, CC-BY-4.0)</a> ·
+    <a href="https://github.com/IBM/terramind">IBM / ESA TerraMind</a> ·
+    <a href="https://pcse.readthedocs.io/">PCSE / WOFOST 7.2</a> ·
+    <a href="https://power.larc.nasa.gov/">NASA POWER</a> ·
+    <a href="https://maplibre.org/">MapLibre GL JS</a>
+  </p>
+</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function bindInteractive(root,fn){
+  root.querySelectorAll('[data-i]').forEach(el=>{
+    const run=()=>fn(+el.dataset.i);
+    el.onclick=run;
+    el.onfocus=run;
+    el.onmouseenter=run;
+    el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();run();}};
+  });
+}
+function setGroupPressed(container,activeIdx){
+  [...container.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===activeIdx)));
+}
+
+/* --- FIGURE 01: Patch 40393 imagery + Cloud screening --- */
+(()=>{
+  const frames=[
+    {d:'2018-10-22',lbl:"'18-10-22",ndvi:0.322,shift:50,note:'First pass shifted 50 days to avoid clouds; triggers severe temporal displacement warning (>=45d) in dossier.'},
+    {d:'2019-02-24',lbl:"'19-02-24",ndvi:0.278,shift:0,note:'Late winter bare/dormant soil baseline; lowest patch-mean NDVI (0.278), 0.0% invalid pixels.'},
+    {d:'2019-04-25',lbl:"'19-04-25",ndvi:0.409,shift:0,note:'Early spring green-up around reference corn sowing window (2019-04-20); 0.0% invalid pixels.'},
+    {d:'2019-06-19',lbl:"'19-06-19",ndvi:0.556,shift:0,note:'Rapid summer canopy expansion; clear distinction between winter cereals and emerging summer crops.'},
+    {d:'2019-07-24',lbl:"'19-07-24",ndvi:0.583,shift:0,note:'Mid-summer canopy near peak; aligns qualitatively with WOFOST peak LAI window.'},
+    {d:'2019-08-28',lbl:"'19-08-28",ndvi:0.645,shift:5,note:'Highest patch-mean NDVI (0.645); final frame required before multi-temporal AI crop map becomes available.'}
+  ];
+  const datesEl=$('f1-dates');
+  let cur=3;
+  function showFrame(i){
+    cur=i;
+    setGroupPressed(datesEl,i);
+    const f=frames[i];
+    $('f1-rgb').src='assets/patch_40393_rgb_'+f.d+'.png';
+    $('f1-rgb').alt='Sentinel-2 true-color RGB composite of Alsace patch 40393 on '+f.d;
+    $('f1-ndvi').src='assets/patch_40393_ndvi_'+f.d+'.png';
+    $('f1-ndvi').alt='Derived NDVI vegetation index map of Alsace patch 40393 on '+f.d+' (mean '+f.ndvi.toFixed(3)+')';
+    $('f1-rgb-date').textContent=f.d;
+    $('f1-ndvi-val').textContent='mean '+f.ndvi.toFixed(3);
+    $('f1-readout').textContent=`${f.d} · NDVI mean ${f.ndvi.toFixed(3)} · date shift ${f.shift}d — ${f.note}`;
+  }
+  frames.forEach((f,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=f.lbl;
+    b.onclick=()=>showFrame(i);
+    datesEl.append(b);
+  });
+  const tiles=[
+    ['t30uxv (West)',23.01,0.20],
+    ['t31tfj (Central-S)',10.69,0.65],
+    ['t31tfm (Central-N)',23.65,0.33],
+    ['t32ulu (Alsace)',21.59,0.27],
+    ['All 100 patches',19.74,0.36]
+  ];
+  function renderClouds(){
+    const svg=$('f1-cloud-svg');
+    const max=26;
+    svg.innerHTML=tiles.map(([name,bef,aft],i)=>{
+      const y=18+i*45;
+      const wB=bef/max*345, wA=Math.max(3,aft/max*345);
+      return `<g data-i="${i}" tabindex="0" role="button" aria-label="${name}: ${bef}% before, ${aft}% after">
+        <text x="6" y="${y+13}">${name}</text>
+        <rect class="bar-muted" x="165" y="${y}" width="${wB.toFixed(1)}" height="12" rx="2"/>
+        <text class="small" x="${(171+wB).toFixed(1)}" y="${y+10}">${bef.toFixed(2)}% before</text>
+        <rect class="bar" x="165" y="${y+15}" width="${wA.toFixed(1)}" height="12" rx="2"/>
+        <text class="small" x="${(171+wA).toFixed(1)}" y="${y+25}">${aft.toFixed(2)}% after</text>
+      </g>`;
+    }).join('');
+    bindInteractive(svg,i=>{
+      const [n,b,a]=tiles[i];
+      $('f1-readout').textContent=`${n}: chronological invalid pixels ${b.toFixed(2)}% → quality-aware ${a.toFixed(2)}% (282/600 frames replaced overall; 0 frames >20% invalid).`;
+    });
+  }
+  $('f1-imagery').onclick=()=>{
+    $('f1-imagery').setAttribute('aria-pressed','true');
+    $('f1-clouds').setAttribute('aria-pressed','false');
+    $('f1-imagery-pane').classList.remove('hidden');
+    $('f1-clouds-pane').classList.add('hidden');
+    showFrame(cur);
+  };
+  $('f1-clouds').onclick=()=>{
+    $('f1-imagery').setAttribute('aria-pressed','false');
+    $('f1-clouds').setAttribute('aria-pressed','true');
+    $('f1-imagery-pane').classList.add('hidden');
+    $('f1-clouds-pane').classList.remove('hidden');
+    renderClouds();
+    $('f1-readout').textContent='Quality-aware selection cut mean invalid pixels from 19.74% to 0.36% across 600 frames (16.33d mean shift on replaced frames).';
+  };
+  showFrame(3);
+})();
+
+/* --- FIGURE 02: Model benchmark comparisons --- */
+(()=>{
+  const metrics=[
+    {
+      label:'Overall Accuracy',unit:'%',max:95,
+      note:'Pooled Test Fold 5 (303,052 valid pixels, M3 v0.4.0 checkpoints). Selective router abstains on 21.58% of pixels.',
+      rows:[
+        ['LightGBM (tabular)',73.21,'Sharp per-pixel boundaries, but noisy (1.71x boundary density).'],
+        ['TerraMind 1.0 (FT)',70.84,'Spatially coherent parcels (0.75x density), lower pooled OA.'],
+        ['Router (100% cov.)',75.15,'Beats both individual models even before abstaining (ECE 0.0616).'],
+        ['Router (78.4% acc.)',82.96,'+7.81 pts over full coverage by marking 21.58% ambiguous pixels as 255.']
+      ]
+    },
+    {
+      label:'Macro mIoU',unit:'',max:0.50,
+      note:'Pooled Test Fold 5 macro mIoU across 18 present classes (Potatoes absent in Fold 5).',
+      rows:[
+        ['LightGBM (tabular)',0.3503,'Strong on Winter rapeseed (0.807) and Corn (0.790); struggles on rare cereals.'],
+        ['TerraMind 1.0 (FT)',0.3013,'Lower pooled mIoU, but stronger per-patch consistency across 20 patches.'],
+        ['Router (100% cov.)',0.3531,'Winter rapeseed rises to 0.850 IoU; Meadow rises to 0.602 IoU.'],
+        ['Router (78.4% acc.)',0.4358,'+0.0827 macro mIoU gain on accepted pixels (237,654 retained pixels).']
+      ]
+    },
+    {
+      label:'Per-Patch mIoU',unit:'',max:0.35,
+      note:'Mean per-patch mIoU across the 20 Test Fold 5 patches (M3 95% bootstrap CIs).',
+      rows:[
+        ['LightGBM (tabular)',0.2430,'M3 95% CI [0.1873, 0.3005]; median 0.2334 across 20 patches.'],
+        ['TerraMind 1.0 (FT)',0.2701,'M3 95% CI [0.2128, 0.3276]. In M2 paired bootstrap, led by +0.0264 [0.0045, 0.0485].'],
+        ['Router (100% cov.)',0.2678,'M3 95% CI [0.2081, 0.3278]; tracks TerraMind per-patch while beating both pooled.']
+      ]
+    },
+    {
+      label:'Boundary F1',unit:'',max:0.75,
+      note:'Parcel boundary F1 within 1-pixel (10 m) tolerance on Test Fold 5.',
+      rows:[
+        ['LightGBM (tabular)',0.6351,'High recall (79.29%) but over-segmented (density ratio 1.71x).'],
+        ['TerraMind 1.0 (FT)',0.5049,'Higher precision (57.74%) but under-segmented (density ratio 0.75x).'],
+        ['Router (100% cov.)',0.6415,'Best boundary F1 (precision 58.24%, recall 71.41%, density 1.35x).']
+      ]
+    },
+    {
+      label:'4-Fold LORO',unit:'',max:0.35,
+      note:'Leave-one-region-out macro mIoU (M2 exp004/005). M3 router LORO is unavailable (no fold-specific checkpoints).',
+      rows:[
+        ['LightGBM (LORO)',0.2167,'Overall accuracy 66.52% on unseen French regions; sharp drop from Fold 5.'],
+        ['TerraMind (LORO)',0.2171,'Overall accuracy 67.11%; ahead on Alsace t32ulu (0.2196 vs 0.1902).']
+      ]
+    }
+  ];
+  const ctrl=$('f2-controls'), svg=$('f2-svg');
+  function draw(mi){
+    setGroupPressed(ctrl,mi);
+    const m=metrics[mi];
+    const step=m.rows.length<=2?72:m.rows.length===3?64:56;
+    svg.innerHTML=m.rows.map(([name,val,desc],i)=>{
+      const y=22+i*step;
+      const w=Math.max(6,val/m.max*325);
+      const cls=i===m.rows.length-1?'bar':'bar-muted';
+      const txt=m.unit==='%'?val.toFixed(2)+'%':val.toFixed(4);
+      return `<g data-i="${i}" tabindex="0" role="button" aria-label="${name}: ${txt}">
+        <text x="6" y="${y+15}">${name}</text>
+        <rect class="${cls}" x="192" y="${y+2}" width="${w.toFixed(1)}" height="18" rx="3"/>
+        <text x="${(200+w).toFixed(1)}" y="${y+15}">${txt}</text>
+      </g>`;
+    }).join('');
+    $('f2-readout').textContent=m.note;
+    bindInteractive(svg,i=>{
+      const [name,val,desc]=m.rows[i];
+      const txt=m.unit==='%'?val.toFixed(2)+'%':val.toFixed(4);
+      $('f2-readout').textContent=`${name} (${txt}): ${desc}`;
+    });
+  }
+  metrics.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=m.label;
+    b.onclick=()=>draw(i);
+    ctrl.append(b);
+  });
+  draw(0);
+})();
+
+/* --- FIGURE 03: Crop maps + Accuracy-vs-Coverage curve --- */
+(()=>{
+  const layers=[
+    ['Routed + Abstained','assets/patch_40393_ai_routed.png','7.97% abstained','Uncertainty-gated crop map of patch 40393 with abstained pixels hatched','Uncertainty-gated fusion on patch_40393: 38.1% Corn among accepted pixels, 1,305 pixels (7.97%) abstained as sentinel 255.',false],
+    ['LightGBM','assets/patch_40393_ai_lightgbm.png','Pixel tabular','LightGBM pixel-level crop classification map of patch 40393','LightGBM pixel classifier: crisp parcel edges with scattered pixel-level noise along borders.',false],
+    ['TerraMind','assets/patch_40393_ai_terramind.png','Foundation model','Fine-tuned TerraMind 1.0 Small crop classification map of patch 40393','Fine-tuned TerraMind 1.0 Small: spatially smoother parcels, slightly softer edges.',false],
+    ['Disagreement (JSD)','assets/patch_40393_ai_jsd.png','Mean JSD 0.154','Jensen-Shannon divergence map between LightGBM and TerraMind on patch 40393','Jensen-Shannon divergence between LightGBM and TerraMind. Bright zones cluster on field borders and mixed pixels (9.04% disagreement on patch_40393).',true],
+    ['Entropy','assets/patch_40393_ai_entropy.png','Mean H 0.269','Predictive entropy heatmap of the blended router on patch 40393','Predictive entropy of the blended distribution. Pixels above H > 0.72 trigger automatic abstention.',true]
+  ];
+  const lCtrl=$('f3-layers');
+  function showLayer(i){
+    setGroupPressed(lCtrl,i);
+    const [title,src,stat,alt,note,isHeat]=layers[i];
+    $('f3-map').src=src;
+    $('f3-map').alt=alt;
+    $('f3-map-title').textContent=title;
+    $('f3-map-stat').textContent=stat;
+    $('f3-legend').classList.toggle('hidden',isHeat);
+    $('f3-heat-scale').classList.toggle('hidden',!isHeat);
+    if(isHeat){
+      $('f3-heat-labels').innerHTML=i===3
+        ?'<span>0.0 agree</span><span>0.25 gate</span><span>0.69 max JSD</span>'
+        :'<span>0.0 certain</span><span>0.72 gate</span><span>1.0 max H</span>';
+    }
+    $('f3-readout').textContent=note;
+  }
+  layers.forEach(([t],i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=t;
+    b.onclick=()=>showLayer(i);
+    lCtrl.append(b);
+  });
+
+  // Exact cumulative coverage & accuracy computed from the 9 populated Test Fold 5 calibration bins (303,052 valid pixels)
+  const bins=[[0.1,188,0.117],[0.2,5502,0.2101],[0.3,18477,0.359],[0.4,34380,0.4898],[0.5,39274,0.6092],[0.6,42158,0.7336],[0.7,49490,0.8336],[0.8,74128,0.9192],[0.9,39455,0.9842]];
+  const total=303052;
+  const pts=[];
+  for(let k=0;k<bins.length;k++){
+    let n=0,cor=0;
+    for(let j=k;j<bins.length;j++){n+=bins[j][1];cor+=bins[j][1]*bins[j][2];}
+    pts.push({thr:bins[k][0],cov:n/total*100,acc:cor/n*100,n});
+  }
+  const op={cov:78.42,acc:82.96,n:237654};
+  const svg=$('f3-curve');
+  const px=c=>46+(c/100)*292;
+  const py=a=>206-((a-70)/32)*176;
+  const pathD=pts.map((p,i)=>(i?'L':'M')+px(p.cov).toFixed(1)+' '+py(p.acc).toFixed(1)).join(' ');
+  const gridY=[75,85,95].map(v=>`<line x1="46" y1="${py(v).toFixed(1)}" x2="338" y2="${py(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/><text class="small" x="40" y="${(py(v)+4).toFixed(1)}" text-anchor="end">${v}%</text>`).join('');
+  const gridX=[20,50,80,100].map(v=>`<text class="small" x="${px(v).toFixed(1)}" y="224" text-anchor="middle">${v}%</text>`).join('');
+  const dots=pts.map((p,i)=>`<circle data-i="${i}" tabindex="0" role="button" aria-label="Threshold >= ${(p.thr).toFixed(1)}: ${p.cov.toFixed(1)}% coverage, ${p.acc.toFixed(2)}% accuracy" cx="${px(p.cov).toFixed(1)}" cy="${py(p.acc).toFixed(1)}" r="3.6" fill="var(--muted)"/>`).join('');
+  const opx=px(op.cov), opy=py(op.acc);
+  svg.innerHTML=`
+    <text class="small" x="46" y="16">Test Fold 5 accuracy vs. pixel coverage</text>
+    ${gridY}
+    <path class="edge" d="M46 28V206H338"/>
+    ${gridX}
+    <text class="small" x="192" y="242" text-anchor="middle">Retained pixel coverage (%)</text>
+    <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    ${dots}
+    <line x1="${opx.toFixed(1)}" y1="${(opy+6).toFixed(1)}" x2="${(opx-16).toFixed(1)}" y2="${(opy+36).toFixed(1)}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <rect x="${(opx-132).toFixed(1)}" y="${(opy+36).toFixed(1)}" width="168" height="28" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1"/>
+    <text class="small" x="${(opx-48).toFixed(1)}" y="${(opy+54).toFixed(1)}" text-anchor="middle">Router: 78.4% → 83.0%</text>
+    <circle data-i="99" tabindex="0" role="button" aria-label="Frozen router operating point: 78.42% coverage, 82.96% accuracy" cx="${opx.toFixed(1)}" cy="${opy.toFixed(1)}" r="6" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+  `;
+  bindInteractive(svg,i=>{
+    if(i===99){
+      $('f3-readout').textContent='Frozen router operating point (H<=0.72, JSD<=0.25, p>=0.35): 78.42% coverage (237,654 pixels) → 82.96% OA and 0.4358 macro mIoU. Agreement pixels: 84.48% OA; disagreement pixels: 49.00% OA.';
+    } else {
+      const p=pts[i];
+      $('f3-readout').textContent=`Confidence >= ${p.thr.toFixed(1)}: retains ${p.cov.toFixed(1)}% of Test Fold 5 pixels (${p.n.toLocaleString()}) at ${p.acc.toFixed(2)}% empirical accuracy.`;
+    }
+  });
+  showLayer(0);
+})();
+
+/* --- FIGURE 04: Four evidence categories & DuckDB memory --- */
+(()=>{
+  const nodes=[
+    {name:'1. Observed',color:'var(--obs)',x:18,y:14,w:268,h:68,sub1:'Sentinel-2 L2A (10 m, EPSG:2154)',sub2:'NASA POWER daily reanalysis',detail:'Observed: 10-band Sentinel-2 reflectance and gridded NASA POWER daily weather (0.5°×0.625° MERRA-2, 1.0° CERES). Can claim reflectance and acquisition metadata; cannot claim crop species or disease.'},
+    {name:'2. Derived',color:'var(--der)',x:314,y:14,w:268,h:68,sub1:'7 spectral indices (NDVI, NDMI…)',sub2:'Cloud masks & spatial QA gates',detail:'Derived: deterministic transforms over Observed data. Recomputable and auditable; still cannot diagnose plant disease, nitrogen stress or agronomic drought.'},
+    {name:'3. AI-Estimated',color:'var(--ai)',x:18,y:106,w:268,h:68,sub1:'LightGBM + TerraMind router',sub2:'Uncertainty & abstention (255)',detail:'AI-Estimated: probabilistic crop class maps with entropy, JSD disagreement and explicit abstention (255). Treated strictly as model estimates, never verified farmer crop declarations.'},
+    {name:'4. Simulated',color:'var(--sim)',x:314,y:106,w:268,h:68,sub1:'PCSE / WOFOST 7.2 maize runs',sub2:'4 sensitivity scenarios (2019)',detail:'Simulated: deterministic 2019 biophysical reconstructions under assumed reference cultivar and soil profiles (0.00 cm water-balance residual). Explores sensitivity; never certifies measured harvest yield.'},
+    {name:'DuckDB + GeoParquet Spatiotemporal Memory',color:'var(--accent)',x:18,y:206,w:564,h:76,sub1:'SHA-256 artifact digests · available_at & observation_cutoff_date guards',sub2:'Deterministic System 2 EvidenceDossier lineage (zero LLM calls)',detail:'DuckDB + GeoParquet: stores units, observations, predictions, simulations and SHA-256 digests locally. Enforces causal cutoff isolation so System 2 reasoning only cites evidence available before the query date.'}
+  ];
+  const svg=$('f4-svg');
+  svg.innerHTML=`
+    <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L7 4L0 7z" fill="var(--muted)"/></marker></defs>
+    <path class="edge" marker-end="url(#arr)" d="M286 48H312"/>
+    <path class="edge" marker-end="url(#arr)" d="M152 82V104"/>
+    <path class="edge" marker-end="url(#arr)" d="M286 140H312"/>
+    <path class="edge" marker-end="url(#arr)" d="M152 174V204"/>
+    <path class="edge" marker-end="url(#arr)" d="M448 174V204"/>
+    `+nodes.map((n,i)=>`<g data-i="${i}" tabindex="0" role="button" aria-label="${n.name}">
+      <rect class="node" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6"/>
+      <rect x="${n.x}" y="${n.y}" width="5" height="${n.h}" rx="2" fill="${n.color}"/>
+      <text x="${n.x+16}" y="${n.y+23}" font-weight="600">${n.name}</text>
+      <text class="small" x="${n.x+16}" y="${n.y+41}">${n.sub1}</text>
+      <text class="small" x="${n.x+16}" y="${n.y+57}">${n.sub2}</text>
+    </g>`).join('');
+  function selectNode(active){
+    svg.querySelectorAll('g[data-i]').forEach((g,i)=>g.querySelector('.node').classList.toggle('active',i===active));
+    $('f4-readout').textContent=nodes[active].detail;
+  }
+  bindInteractive(svg,selectNode);
+  selectNode(4);
+})();
+
+/* --- FIGURE 05: WOFOST 7.2 daily trajectories --- */
+(()=>{
+  const W={"potential_baseline":{"label":"Potential baseline","sow":"2019-04-20","soil":"Unlimited water (reference)","summary":{"twso":11504.54,"tagp":21973.57,"max_lai":4.986,"anthesis_doy":189,"maturity_doy":244,"min_sm":null},"pts":[["04-01",null,null,null,null,null],["04-04",null,null,null,null,null],["04-07",null,null,null,null,null],["04-10",null,null,null,null,null],["04-13",null,null,null,null,null],["04-16",null,null,null,null,null],["04-19",null,null,null,null,null],["04-22",0.048,0.0,30.0,null,-0.08],["04-25",0.048,0.0,30.0,null,-0.05],["04-28",0.048,0.0,30.0,null,-0.03],["05-01",0.048,0.0,30.0,null,-0.02],["05-04",0.048,0.0,30.0,null,0.0],["05-07",0.048,0.0,30.0,null,0.0],["05-10",0.048,0.0,30.0,null,0.02],["05-13",0.048,0.0,30.0,null,0.04],["05-16",0.048,0.0,30.0,null,0.05],["05-19",0.048,0.0,30.0,null,0.07],["05-22",0.051,0.0,31.8,null,0.1],["05-25",0.083,0.0,57.9,null,0.14],["05-28",0.137,0.0,99.0,null,0.18],["05-31",0.183,0.0,151.7,null,0.21],["06-03",0.346,0.0,271.9,null,0.27],["06-06",0.589,0.0,460.8,null,0.34],["06-09",0.911,0.0,733.5,null,0.38],["06-12",1.188,0.0,988.6,null,0.41],["06-15",1.623,0.0,1431.5,null,0.46],["06-18",2.18,0.0,2084.1,null,0.51],["06-21",2.73,0.0,2841.6,null,0.58],["06-24",3.193,0.0,3614.3,null,0.64],["06-27",3.643,0.0,4557.4,null,0.72],["06-30",3.988,0.0,5613.5,null,0.8],["07-03",4.219,0.0,6624.4,null,0.88],["07-06",4.425,0.0,7766.0,null,0.95],["07-09",4.586,87.4,8719.2,null,1.01],["07-12",4.749,358.7,9806.3,null,1.06],["07-15",4.852,684.9,10595.6,null,1.11],["07-18",4.962,1383.0,11754.6,null,1.15],["07-21",4.986,2071.9,12540.9,null,1.22],["07-24",4.986,2988.5,13457.5,null,1.28],["07-27",4.986,3712.0,14181.0,null,1.36],["07-30",4.986,4262.9,14732.0,null,1.41],["08-02",4.986,5126.9,15595.9,null,1.47],["08-05",4.986,5925.1,16394.1,null,1.52],["08-08",4.986,6369.7,16838.7,null,1.58],["08-11",4.986,7101.7,17570.7,null,1.64],["08-14",4.928,7743.0,18212.0,null,1.68],["08-17",4.866,8463.7,18932.8,null,1.73],["08-20",4.763,9013.2,19482.3,null,1.78],["08-23",4.639,9667.3,20136.3,null,1.82],["08-26",4.496,10394.0,20863.1,null,1.87],["08-29",3.653,10996.8,21465.8,null,1.94],["09-01",2.806,11504.5,21973.6,null,2.0]]},"water_limited_reference":{"label":"Water-limited ref","sow":"2019-04-20","soil":"EC3 medium loam","summary":{"twso":11285.92,"tagp":21754.95,"max_lai":4.986,"anthesis_doy":189,"maturity_doy":244,"min_sm":0.222},"pts":[["04-01",null,null,null,0.4,null],["04-04",null,null,null,0.43,null],["04-07",null,null,null,0.357,null],["04-10",null,null,null,0.383,null],["04-13",null,null,null,0.357,null],["04-16",null,null,null,0.35,null],["04-19",null,null,null,0.355,null],["04-22",0.048,0.0,30.0,0.343,-0.08],["04-25",0.048,0.0,30.0,0.389,-0.05],["04-28",0.048,0.0,30.0,0.392,-0.03],["05-01",0.048,0.0,30.0,0.361,-0.02],["05-04",0.048,0.0,30.0,0.386,0.0],["05-07",0.048,0.0,30.0,0.36,0.0],["05-10",0.048,0.0,30.0,0.381,0.02],["05-13",0.048,0.0,30.0,0.362,0.04],["05-16",0.048,0.0,30.0,0.352,0.05],["05-19",0.048,0.0,30.0,0.354,0.07],["05-22",0.051,0.0,31.8,0.376,0.1],["05-25",0.083,0.0,57.9,0.355,0.14],["05-28",0.137,0.0,99.0,0.355,0.18],["05-31",0.183,0.0,151.7,0.353,0.21],["06-03",0.346,0.0,271.9,0.349,0.27],["06-06",0.589,0.0,460.8,0.347,0.34],["06-09",0.911,0.0,733.5,0.341,0.38],["06-12",1.188,0.0,988.6,0.368,0.41],["06-15",1.623,0.0,1431.5,0.359,0.46],["06-18",2.18,0.0,2084.1,0.357,0.51],["06-21",2.73,0.0,2841.6,0.352,0.58],["06-24",3.193,0.0,3614.3,0.351,0.64],["06-27",3.643,0.0,4557.4,0.337,0.72],["06-30",3.988,0.0,5613.5,0.32,0.8],["07-03",4.219,0.0,6624.4,0.305,0.88],["07-06",4.425,0.0,7766.0,0.289,0.95],["07-09",4.586,87.4,8719.2,0.281,1.01],["07-12",4.749,358.7,9806.3,0.269,1.06],["07-15",4.852,684.9,10595.6,0.268,1.11],["07-18",4.962,1383.0,11754.6,0.254,1.15],["07-21",4.986,2071.9,12540.9,0.245,1.22],["07-24",4.969,2956.1,13425.1,0.232,1.28],["07-27",4.878,3479.0,13948.0,0.225,1.36],["07-30",4.878,4030.9,14499.9,0.253,1.41],["08-02",4.878,4894.6,15363.7,0.241,1.47],["08-05",4.878,5693.0,16162.1,0.229,1.52],["08-08",4.878,6139.7,16608.7,0.249,1.58],["08-11",4.878,6872.0,17341.0,0.248,1.64],["08-14",4.878,7513.9,17983.0,0.256,1.68],["08-17",4.866,8235.9,18704.9,0.248,1.73],["08-20",4.763,8787.9,19257.0,0.26,1.78],["08-23",4.639,9443.5,19912.6,0.26,1.82],["08-26",4.496,10172.2,20641.3,0.249,1.87],["08-29",3.653,10776.8,21245.9,0.238,1.94],["09-01",2.806,11285.9,21754.9,0.23,2.0]]},"sowing_date_sensitivity_late":{"label":"Late sowing (+15d)","sow":"2019-05-05","soil":"EC3 medium loam","summary":{"twso":10977.39,"tagp":22702.26,"max_lai":5.893,"anthesis_doy":196,"maturity_doy":252,"min_sm":0.211},"pts":[["04-01",null,null,null,0.4,null],["04-04",null,null,null,0.43,null],["04-07",null,null,null,0.357,null],["04-10",null,null,null,0.383,null],["04-13",null,null,null,0.357,null],["04-16",null,null,null,0.35,null],["04-19",null,null,null,0.355,null],["04-22",null,null,null,0.343,null],["04-25",null,null,null,0.389,null],["04-28",null,null,null,0.392,null],["05-01",null,null,null,0.361,null],["05-04",null,null,null,0.386,null],["05-07",0.048,0.0,30.0,0.36,-0.1],["05-10",0.048,0.0,30.0,0.41,-0.08],["05-13",0.048,0.0,30.0,0.364,-0.06],["05-16",0.048,0.0,30.0,0.351,-0.05],["05-19",0.048,0.0,30.0,0.364,-0.03],["05-22",0.048,0.0,30.0,0.43,-0.01],["05-25",0.061,0.0,39.9,0.355,0.03],["05-28",0.095,0.0,68.1,0.361,0.07],["05-31",0.121,0.0,102.7,0.358,0.1],["06-03",0.238,0.0,181.5,0.353,0.16],["06-06",0.421,0.0,311.8,0.353,0.23],["06-09",0.687,0.0,509.4,0.343,0.27],["06-12",0.941,0.0,705.2,0.374,0.3],["06-15",1.398,0.0,1068.5,0.358,0.35],["06-18",2.053,0.0,1646.8,0.356,0.4],["06-21",2.757,0.0,2360.3,0.349,0.47],["06-24",3.388,0.0,3111.6,0.349,0.52],["06-27",4.04,0.0,4050.0,0.334,0.61],["06-30",4.583,0.0,5101.7,0.317,0.69],["07-03",4.959,0.0,6111.3,0.304,0.77],["07-06",5.265,0.0,7253.3,0.287,0.84],["07-09",5.447,0.0,8190.8,0.279,0.91],["07-12",5.613,0.0,9262.2,0.267,0.96],["07-15",5.708,68.3,10061.4,0.265,1.0],["07-18",5.855,322.3,11246.7,0.252,1.05],["07-21",5.889,638.9,12045.0,0.242,1.11],["07-22",5.893,799.9,12336.6,0.238,1.13],["07-24",5.879,1218.9,12924.4,0.229,1.18],["07-27",5.75,1684.4,13409.2,0.221,1.26],["07-30",5.697,2254.1,13979.0,0.249,1.31],["08-02",5.651,3151.8,14876.7,0.238,1.36],["08-05",5.611,3981.1,15706.0,0.226,1.41],["08-08",5.576,4419.6,16144.4,0.245,1.47],["08-11",5.546,5133.0,16857.9,0.245,1.53],["08-14",5.52,5758.2,17483.1,0.252,1.58],["08-17",5.498,6474.0,18198.9,0.245,1.62],["08-20",5.478,7004.8,18729.7,0.256,1.68],["08-23",5.46,7687.0,19411.9,0.256,1.71],["08-26",5.445,8461.0,20185.9,0.245,1.77],["08-29",5.058,9098.5,20823.3,0.234,1.83],["09-01",4.09,9706.1,21430.9,0.225,1.9],["09-04",3.386,10287.0,22011.9,0.217,1.94],["09-07",2.992,10781.4,22506.3,0.211,1.98],["09-09",2.755,10977.4,22702.3,0.219,2.0]]},"soil_sensitivity_sandy_loam":{"label":"Sandy loam soil","sow":"2019-04-20","soil":"EC2 sandy loam","summary":{"twso":8571.37,"tagp":18699.71,"max_lai":4.753,"anthesis_doy":189,"maturity_doy":244,"min_sm":0.109},"pts":[["04-01",null,null,null,0.4,null],["04-04",null,null,null,0.375,null],["04-07",null,null,null,0.242,null],["04-10",null,null,null,0.273,null],["04-13",null,null,null,0.246,null],["04-16",null,null,null,0.237,null],["04-19",null,null,null,0.241,null],["04-22",0.048,0.0,30.0,0.228,-0.08],["04-25",0.048,0.0,30.0,0.272,-0.05],["04-28",0.048,0.0,30.0,0.282,-0.03],["05-01",0.048,0.0,30.0,0.251,-0.02],["05-04",0.048,0.0,30.0,0.276,0.0],["05-07",0.048,0.0,30.0,0.25,0.0],["05-10",0.048,0.0,30.0,0.271,0.02],["05-13",0.048,0.0,30.0,0.252,0.04],["05-16",0.048,0.0,30.0,0.242,0.05],["05-19",0.048,0.0,30.0,0.244,0.07],["05-22",0.051,0.0,31.8,0.266,0.1],["05-25",0.083,0.0,57.9,0.245,0.14],["05-28",0.137,0.0,99.0,0.245,0.18],["05-31",0.183,0.0,151.7,0.243,0.21],["06-03",0.346,0.0,271.9,0.239,0.27],["06-06",0.589,0.0,460.8,0.237,0.34],["06-09",0.911,0.0,733.5,0.229,0.38],["06-12",1.188,0.0,988.6,0.259,0.41],["06-15",1.623,0.0,1431.5,0.248,0.46],["06-18",2.18,0.0,2084.1,0.247,0.51],["06-21",2.73,0.0,2841.6,0.24,0.58],["06-24",3.193,0.0,3614.3,0.239,0.64],["06-27",3.643,0.0,4557.4,0.222,0.72],["06-30",3.988,0.0,5613.5,0.201,0.8],["07-03",4.219,0.0,6624.4,0.181,0.88],["07-06",4.425,0.0,7766.0,0.161,0.95],["07-09",4.586,87.4,8719.2,0.151,1.01],["07-12",4.686,333.0,9701.6,0.138,1.06],["07-15",4.751,635.7,10425.5,0.137,1.11],["07-16",4.753,798.2,10731.6,0.133,1.12],["07-18",4.672,1062.4,11150.3,0.125,1.15],["07-21",4.428,1282.4,11410.7,0.121,1.22],["07-24",4.144,1457.0,11585.4,0.113,1.28],["07-27",3.817,1457.0,11585.4,0.115,1.36],["07-30",3.802,1981.0,12109.3,0.15,1.41],["08-02",3.789,2788.9,12917.2,0.137,1.47],["08-05",3.708,3351.3,13479.6,0.125,1.52],["08-08",3.61,3581.0,13709.3,0.153,1.58],["08-11",3.61,4295.9,14424.3,0.153,1.64],["08-14",3.61,4915.6,15044.0,0.162,1.68],["08-17",3.61,5608.1,15736.4,0.153,1.73],["08-20",3.61,6149.5,16277.9,0.167,1.78],["08-23",3.61,6777.4,16905.8,0.168,1.82],["08-26",3.61,7479.3,17607.7,0.155,1.87],["08-29",3.576,8075.9,18204.3,0.143,1.94],["09-01",2.728,8571.4,18699.7,0.133,2.0]]}};
+  const order=['potential_baseline','water_limited_reference','sowing_date_sensitivity_late','soil_sensitivity_sandy_loam'];
+  const colors={
+    potential_baseline:'var(--obs)',
+    water_limited_reference:'var(--accent)',
+    sowing_date_sensitivity_late:'var(--der)',
+    soil_sensitivity_sandy_loam:'var(--err)'
+  };
+  const vars=[
+    {idx:1,key:'LAI',label:'LAI (m²/m²)',max:6.4,fmt:v=>v.toFixed(2),unit:''},
+    {idx:2,key:'TWSO',label:'Storage Organs (TWSO)',max:12500,fmt:v=>Math.round(v).toLocaleString(),unit:' kg/ha'},
+    {idx:3,key:'TAGP',label:'Total Biomass (TAGP)',max:24500,fmt:v=>Math.round(v).toLocaleString(),unit:' kg/ha'},
+    {idx:4,key:'SM',label:'Root-Zone Moisture (SM)',max:0.46,fmt:v=>v.toFixed(3),unit:' cm³/cm³'}
+  ];
+  const ndviObs=[['04-25',0.409],['06-19',0.556],['07-24',0.583],['08-28',0.645]];
+  let curVar=0;
+  const active=new Set(order);
+  const vCtrl=$('f5-vars'), sCtrl=$('f5-scens'), slider=$('f5-slider');
+
+  const baseDates=W.sowing_date_sensitivity_late.pts.map(p=>p[0]);
+  slider.max=baseDates.length-1;
+  slider.value=34;
+
+  function dateIndex(mmdd){
+    const idx=baseDates.indexOf(mmdd);
+    if(idx>=0)return idx;
+    for(let i=0;i<baseDates.length;i++)if(baseDates[i]>=mmdd)return i;
+    return baseDates.length-1;
+  }
+
+  function render(){
+    setGroupPressed(vCtrl,curVar);
+    const v=vars[curVar];
+    const svg=$('f5-svg');
+    const rightPad=v.key==='LAI'?542:578;
+    const px=i=>54+(i/(baseDates.length-1))*(rightPad-54);
+    const py=val=>204-(val/v.max)*174;
+    const pyNdvi=val=>204-(val/0.8)*174;
+
+    const ticks=[0,0.25,0.5,0.75,1].map(f=>{
+      const val=v.max*f, y=py(val);
+      return `<line x1="54" y1="${y.toFixed(1)}" x2="${rightPad}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+        <text class="small" x="48" y="${(y+4).toFixed(1)}" text-anchor="end">${v.key==='SM'?val.toFixed(2):v.key==='LAI'?val.toFixed(1):Math.round(val/1000)+'k'}</text>`;
+    }).join('');
+    const xMarks=[0,12,24,36,48,baseDates.length-1].map(i=>`<text class="small" x="${px(i).toFixed(1)}" y="224" text-anchor="middle">${baseDates[i]}</text>`).join('');
+
+    let lines='';
+    order.forEach(sid=>{
+      if(!active.has(sid))return;
+      const pts=W[sid].pts.filter(p=>p[v.idx]!==null);
+      if(!pts.length)return;
+      const d=pts.map((p,i)=>(i?'L':'M')+px(dateIndex(p[0])).toFixed(1)+' '+py(p[v.idx]).toFixed(1)).join(' ');
+      lines+=`<path d="${d}" fill="none" stroke="${colors[sid]}" stroke-width="2.2"/>`;
+    });
+
+    let obsAxis='', obsMarks='';
+    if(v.key==='LAI'){
+      obsAxis=`<path class="edge" d="M${rightPad} 24V204"/>`+[0,0.4,0.8].map(nv=>`<text class="small" x="${rightPad+6}" y="${(pyNdvi(nv)+4).toFixed(1)}">${nv.toFixed(1)}</text>`).join('')+`<text class="small" x="${rightPad+4}" y="16" text-anchor="end">NDVI (right)</text>`;
+      obsMarks=ndviObs.map(([md,val],i)=>{
+        const x=px(dateIndex(md)), y=pyNdvi(val);
+        return `<circle data-i="${i}" tabindex="0" role="button" aria-label="Observed patch-mean NDVI on 2019-${md}: ${val.toFixed(3)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="var(--fg)" stroke="var(--bg)" stroke-width="1.5"/>`;
+      }).join('');
+    }
+
+    const si=+slider.value;
+    const curDate=baseDates[si];
+    const fullDate='2019-'+curDate;
+    $('f5-day-label').textContent=fullDate;
+    slider.setAttribute('aria-valuetext',fullDate);
+    const sx=px(si);
+
+    svg.innerHTML=`
+      <text class="small" x="54" y="16">${v.label} — 2019 Alsace patch_40393</text>
+      ${ticks}
+      <path class="edge" d="M54 24V204H${rightPad}"/>
+      ${obsAxis}
+      ${xMarks}
+      ${lines}
+      ${obsMarks}
+      <line x1="${sx.toFixed(1)}" y1="24" x2="${sx.toFixed(1)}" y2="204" stroke="var(--fg)" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/>
+    `;
+    if(v.key==='LAI'){
+      bindInteractive(svg,i=>{
+        const [md,val]=ndviObs[i];
+        $('f5-readout').textContent=`Observed Sentinel-2 pass 2019-${md}: patch-mean NDVI = ${val.toFixed(3)} (right axis). Patch-wide average across all crops—AI-estimated Corn covers 38.1% of accepted pixels, so April NDVI stays above maize-only LAI.`;
+      });
+    }
+
+    const vals=[];
+    $('f5-stats').innerHTML=order.map(sid=>{
+      const sc=W[sid];
+      const on=active.has(sid);
+      const row=sc.pts.find(p=>p[0]>=curDate)||sc.pts[sc.pts.length-1];
+      const curVal=row&&row[v.idx]!==null?v.fmt(row[v.idx])+v.unit:'n/a';
+      if(on)vals.push(`${sc.label}: ${curVal}`);
+      return `<div class="stat-box" style="opacity:${on?1:0.35};border-top:2px solid ${colors[sid]}">
+        <div class="stat-k">${sc.label}</div>
+        <div class="stat-v">${sc.summary.twso.toLocaleString()} <span style="font-weight:400;font-size:10px;color:var(--muted)">kg/ha TWSO</span></div>
+        <div class="stat-k" style="margin-top:3px">${fullDate}: ${curVal}</div>
+      </div>`;
+    }).join('');
+    $('f5-readout').textContent=`${fullDate} · `+vals.join(' | ')+(v.key==='SM'?' (Potential mode assumes unlimited water and does not simulate root-zone moisture.)':v.key==='LAI'?' · Dots = observed patch-mean NDVI (right axis).':'');
+  }
+
+  vars.forEach((v,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=v.label;
+    b.onclick=()=>{curVar=i;render();};
+    vCtrl.append(b);
+  });
+  order.forEach(sid=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=W[sid].label;
+    b.setAttribute('aria-pressed','true');
+    b.style.borderLeft='3px solid '+colors[sid];
+    b.onclick=()=>{
+      if(active.has(sid)&&active.size>1)active.delete(sid);
+      else active.add(sid);
+      b.setAttribute('aria-pressed',String(active.has(sid)));
+      render();
+    };
+    sCtrl.append(b);
+  });
+  slider.oninput=render;
+  render();
+})();
+
+/* --- FIGURE 06: Historical observation cutoffs --- */
+(()=>{
+  // Each item tracks both acquisition/forcing date AND causal bundle availability date
+  const items=[
+    {d:'2018-10-22',avail:'2019-08-28',pos:44,cat:'Observed',label:'S2 pass 1 (2018-10-22, 50d shift) — part of screened 6-frame bundle finalized 2019-08-28'},
+    {d:'2019-02-24',avail:'2019-08-28',pos:134,cat:'Observed',label:'S2 pass 2 (2019-02-24, NDVI 0.278) — part of screened 6-frame bundle finalized 2019-08-28'},
+    {d:'2019-04-25',avail:'2019-08-28',pos:224,cat:'Observed',label:'S2 pass 3 (2019-04-25, NDVI 0.409) — part of screened 6-frame bundle finalized 2019-08-28'},
+    {d:'2019-06-19',avail:'2019-08-28',pos:314,cat:'Observed',label:'S2 pass 4 (2019-06-19, NDVI 0.556) — part of screened 6-frame bundle finalized 2019-08-28'},
+    {d:'2019-07-24',avail:'2019-08-28',pos:394,cat:'Observed',label:'S2 pass 5 (2019-07-24, NDVI 0.583) — part of screened 6-frame bundle finalized 2019-08-28'},
+    {d:'2019-08-28',avail:'2019-08-28',pos:472,cat:'AI-Estimated',label:'S2 pass 6 + AI crop map (pred_4cc9a162) — causally available once 6-frame bundle completes on 2019-08-28'},
+    {d:'2019-12-31',avail:'2019-12-31',pos:554,cat:'Simulated',label:'WOFOST 7.2 2019 reconstructions — require full-year NASA POWER forcing through 2019-12-31'}
+  ];
+  const cutoffs=[
+    {d:'2019-04-30',pos:248,status:'insufficient_evidence (0 obs, 0 AI, 0 sim)',note:'Recorded M3.2 check (as_of 2019-04-30): 0 causal rows returned because the screened multi-temporal bundle was not finalized until Aug 28 and WOFOST runs through Dec 31.'},
+    {d:'2019-06-30',pos:344,status:'insufficient_evidence (dos_209b3c09871979de: 0 obs, 0 AI, 0 sim)',note:'Recorded mid-season cutoff dossier (dos_209b3c09871979de): DuckDB returns 0 observed, 0 AI and 0 simulated rows because the screened bundle cutoff is 2019-08-28 and simulation forcing runs through 2019-12-31.'},
+    {d:'2019-08-28',pos:484,status:'accepted_with_caveats (6 obs + AI map; 0 sim)',note:'As of 2019-08-28: all 6 Sentinel-2 passes and the uncertainty-gated AI crop map become causally available; full-year WOFOST reconstructions (Dec 31 forcing) remain withheld.'},
+    {d:'2019-12-31',pos:574,status:'accepted_with_caveats (dos_7ed37a25a8ef24c6: full 2019)',note:'Full 2019 dossier (dos_7ed37a25a8ef24c6): all 6 observations, AI map (90.96% agreement, 7.97% abstained) and 4 WOFOST reconstructions are causally available.'}
+  ];
+  const ctrl=$('f6-cutoffs'), svg=$('f6-svg');
+  function draw(ci){
+    setGroupPressed(ctrl,ci);
+    const c=cutoffs[ci];
+    const causalAvail=items.filter(it=>it.avail<=c.d).length;
+    const causalHeld=items.length-causalAvail;
+    const heldLabel=causalHeld>0?`<text class="small" x="572" y="52" text-anchor="end">CAUSALLY WITHHELD (${causalHeld})</text>`:'';
+    svg.innerHTML=`
+      <rect x="20" y="34" width="${c.pos-20}" height="136" fill="var(--active-bg)" opacity=".32" rx="4"/>
+      <rect x="${c.pos}" y="34" width="${Math.max(0,580-c.pos)}" height="136" fill="var(--surface-2)" opacity=".55" rx="4"/>
+      <text class="small" x="28" y="52">CAUSALLY AVAILABLE (${causalAvail})</text>
+      ${heldLabel}
+      <line x1="25" y1="108" x2="575" y2="108" stroke="var(--line)" stroke-width="2"/>
+      <line x1="${c.pos}" y1="26" x2="${c.pos}" y2="180" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="${Math.min(525,Math.max(65,c.pos))}" y="20" text-anchor="middle" fill="var(--accent)">as_of ${c.d}</text>
+      `+items.map((it,i)=>{
+        const ok=it.avail<=c.d;
+        const acquired=it.d<=c.d;
+        const col=it.cat==='Observed'?'var(--obs)':it.cat==='AI-Estimated'?'var(--ai)':'var(--sim)';
+        const ly=i%2===0?82:142;
+        return `<g data-i="${i}" tabindex="0" role="button" aria-label="${it.label}" opacity="${ok?1:acquired?0.55:0.28}">
+          <circle cx="${it.pos}" cy="108" r="6.5" fill="${ok?col:'var(--surface)'}" stroke="${col}" stroke-width="2"/>
+          <text class="small" x="${it.pos}" y="${ly}" text-anchor="middle">${it.d.slice(2,7)}</text>
+        </g>`;
+      }).join('')+`
+      <text class="small" x="25" y="208">Dossier status: ${c.status}</text>
+      <text class="small" x="25" y="224">Filled = causally queryable in DuckDB · Hollow = gated by bundle/forcing cutoff</text>
+    `;
+    $('f6-readout').textContent=c.note;
+    bindInteractive(svg,i=>{
+      const it=items[i];
+      const ok=it.avail<=c.d;
+      $('f6-readout').textContent=`${it.label} · Status at as_of ${c.d}: ${ok?'CAUSALLY AVAILABLE':'WITHHELD'}.`;
+    });
+  }
+  cutoffs.forEach((c,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent='as_of '+c.d;
+    b.onclick=()=>draw(i);
+    ctrl.append(b);
+  });
+  draw(1);
+})();
+
+/* --- FIGURE 07: Deterministic reasoning (Supported vs Rejected) --- */
+(()=>{
+  const supported=[
+    {cls:'obs',tag:'OBSERVED · 6 frames',id:'obs_144f..e21f',text:'6 quality-screened Sentinel-2 observations recorded for patch_40393 from 2018-10-22 to 2019-08-28 (max invalid fraction 0.00%).',why:'Backed directly by SHA-256 verified Sentinel-2 observation rows in DuckDB; flags 50-day shift on Oct 22.'},
+    {cls:'der',tag:'DERIVED · Spectral',id:'drv_5f07..c15c',text:'Derived NDVI mean rises from 0.278 (2019-02-24) to 0.645 (2019-08-28); spectral indices reflect canopy optical properties only.',why:'Deterministic arithmetic over reflectance bands; explicitly bounded to optical properties, not agronomic diagnosis.'},
+    {cls:'ai',tag:'AI-ESTIMATED · Router',id:'pred_4cc9a162',text:'Accepted crop composition estimates 38.1% Corn (90.96% model agreement; 1,305 pixels [7.97%] abstained as sentinel 255).',why:'Cites frozen uncertainty-gated fusion artifact pred_4cc9a162; carries rare-class caution for Leguminous fodder (64 pixels).'},
+    {cls:'sim',tag:'SIMULATED · WOFOST 7.2',id:'sim_1552..af65',text:'Water-limited reference TWSO is 11,285.9 kg/ha (−1.90% vs potential 11,504.5); sandy-loam sensitivity drops TWSO by −24.05% to 8,571.4 kg/ha.',why:'Reproducible PCSE/WOFOST 7.2 runs (0.00 cm water-balance residual) under explicitly logged cultivar, soil and NASA POWER assumptions.'}
+  ];
+  const rejected=[
+    {cls:'rejected',tag:'REJECTED · Disease',id:'hyp_592f0274',text:'"Spectral NDVI dip proves northern corn leaf blight infection."',why:'Rejected: optical reflectance dips cannot identify plant pathogens without field scouting or lab pathology.'},
+    {cls:'rejected',tag:'REJECTED · Nutrient',id:'hyp_b009c227',text:'"Optical bands diagnose acute nitrogen deficiency."',why:'Rejected: Sentinel-2 bands cannot separate nitrogen deficiency from water stress, cultivar or soil variability without tissue/soil tests.'},
+    {cls:'rejected',tag:'REJECTED · Drought',id:'hyp_ec45a959',text:'"Sentinel-2 NDVI alone diagnoses severe agronomic drought stress."',why:'Rejected: optical greenness alone cannot confirm agronomic drought without soil moisture, transpiration or weather evidence.'},
+    {cls:'rejected',tag:'REJECTED · Yield',id:'hyp_c00e2fff',text:'"Simulated WOFOST TWSO certifies measured harvest yield of 11.3 t/ha."',why:'Rejected: uncalibrated reference WOFOST reconstruction is a scenario sensitivity output, not a measured harvest weigh-ticket.'},
+    {cls:'rejected',tag:'REJECTED · Boundary',id:'hyp_fe0c7416',text:'"Official patch footprint certifies individual farmer parcel boundaries."',why:'Rejected: PASTIS patch_40393 is a 1.28 km × 1.28 km tile chip, not a legal cadastre or single farm parcel.'}
+  ];
+  function renderList(isSup){
+    $('f7-sup').setAttribute('aria-pressed',String(isSup));
+    $('f7-rej').setAttribute('aria-pressed',String(!isSup));
+    const arr=isSup?supported:rejected;
+    const list=$('f7-list');
+    list.innerHTML=arr.map((c,i)=>`<button type="button" class="claim-item ${c.cls}" data-i="${i}" aria-pressed="${i===0}">
+      <div class="claim-meta"><span>${c.tag}</span><span>${c.id}</span></div>
+      <div>${c.text}</div>
+    </button>`).join('');
+    const show=i=>{
+      [...list.children].forEach((el,idx)=>el.setAttribute('aria-pressed',String(idx===i)));
+      $('f7-readout').textContent=arr[i].why;
+    };
+    [...list.children].forEach((el,i)=>el.onclick=()=>show(i));
+    show(0);
+  }
+  $('f7-sup').onclick=()=>renderList(true);
+  $('f7-rej').onclick=()=>renderList(false);
+  renderList(true);
+})();
+
+/* --- FIGURE 08: Digital Twin views --- */
+(()=>{
+  const views=[
+    ['Explorer · Crops','assets/twin-explorer.jpg','3D MapLibre GL JS Explorer mode draping the uncertainty-gated crop classification over AWS Terrarium terrain in Alsace, with abstained pixels hatched.'],
+    ['Explorer · True Color','assets/twin-rgb.jpg','True-color Sentinel-2 RGB layer for the same patch footprint, allowing direct visual comparison between raw satellite imagery and AI predictions.'],
+    ['Research · Dossier','assets/twin-research.jpg','Research mode displaying the deterministic EvidenceDossier, WOFOST 7.2 trajectories, epistemic layer badges and rejected hypotheses side by side.'],
+    ['Cutoff Isolation','assets/twin-cutoff.jpg','Historical cutoff mode (as_of_date = 2019-06-30) verifying that future AI predictions and end-of-season WOFOST simulations are withheld from the UI.']
+  ];
+  const ctrl=$('f8-modes');
+  function show(i){
+    setGroupPressed(ctrl,i);
+    $('f8-img').src=views[i][1];
+    $('f8-img').alt='TerraDune digital twin screenshot: '+views[i][0];
+    $('f8-readout').textContent=views[i][2];
+  }
+  views.forEach(([label],i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=label;
+    b.onclick=()=>show(i);
+    ctrl.append(b);
+  });
+  show(0);
+})();
+
+/* --- Theme toggle (identical to Flatfish & homepage) --- */
+(()=>{
+  const b=$('theme-toggle');
+  function sync(){
+    const dark=document.documentElement.dataset.theme==='dark';
+    b.textContent=dark?'☀':'☾';
+    b.setAttribute('aria-label',dark?'Switch to paper theme':'Switch to charcoal theme');
+  }
+  b.addEventListener('click',()=>{
+    const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem('sathwik-theme',next)}catch(e){}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
