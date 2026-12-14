@@ -84,6 +84,10 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 .twin-frame{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .twin-frame img{width:100%;height:auto;display:block}
 .scrubber{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)}
+details.tech-note{margin:14px 0 26px;border-left:2px solid var(--line);padding:2px 0 2px 14px;color:var(--muted)}
+details.tech-note summary{cursor:pointer;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);user-select:none}
+details.tech-note summary:hover{color:var(--fg)}
+details.tech-note p{margin:10px 0 4px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)}
 .hidden{display:none !important}
 @media(max-width:620px){
   main{padding:22px 18px 64px}
@@ -110,19 +114,17 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 <p class="meta">Sathwik Golamari · December 2026</p>
 <hr>
 
-<p>From orbit, a field of corn in Alsace is not corn. It is a grid of 10-meter pixels, each recording how much light bounced off the ground across ten wavelengths of the electromagnetic spectrum.</p>
+<p>From space, a cornfield is not corn. It is a grid of squares recording how much light bounced off the ground.</p>
 
-<p>Turning those reflectance numbers into a crop label, a yield estimate or an agronomic recommendation requires crossing several distinct boundaries. Most agricultural AI demos blur those boundaries together. A satellite image goes in, a confident answer comes out, and nobody can tell which parts were measured, which parts were guessed by a neural network and which parts were assumed by a simulator.</p>
+<p>Most agricultural AI demos turn those light measurements straight into confident answers, blurring what was measured, what a model guessed, and what a simulator assumed. I built <a href="https://github.com/sathwikio/terradune">TerraDune</a> to keep them separate, testing it on 100 patches of French farmland from <a href="https://zenodo.org/records/5012942">PASTIS</a>—centered on one patch in Alsace, <code>patch_40393</code>.</p>
 
-<p>I built <a href="https://github.com/sathwikio/terradune">TerraDune</a> to see what happens when you keep those boundaries explicit from end to end. Every result in this essay comes from a 100-patch stratified subset of the <a href="https://zenodo.org/records/5012942">PASTIS</a> Sentinel-2 benchmark across four regions of France, anchored on a single 1.28 km × 1.28 km patch in Alsace called <code>patch_40393</code>.</p>
+<h2>What a satellite actually sees</h2>
 
-<h2>Observation before prediction</h2>
+<p>TerraDune starts with Sentinel-2, a pair of European satellites that photograph the Earth every few days in ten colors of light, including infrared light that human eyes cannot see.</p>
 
-<p>Before any model runs, there is a simpler problem: Europe is cloudy. A Sentinel-2 time series taken on fixed calendar intervals contains clouds, cloud shadows and snow that corrupt spectral signatures.</p>
+<p>Europe is cloudy, though. Like photographing your backyard from a plane during a rainy week, many frames are blocked. TerraDune swaps cloudy dates for clearer passes nearby, cutting clouded pixels from nearly 20% to under 1%, even though some dates shift by a couple of weeks.</p>
 
-<p>In the 100-patch benchmark (600 selected frames across six timesteps per patch), chronological sampling left 19.74% of pixels invalid on average, and 17.17% of frames were more than half obscured. Quality-aware screening replaced 282 of those 600 frames (47.0%) with cleaner nearby passes, dropping the mean invalid fraction from 19.74% to 0.36%.</p>
-
-<p>Clean pixels come with a temporal cost. Replaced frames shifted by an average of 16.33 days from their target date, and on Alsace <code>patch_40393</code> the first October pass shifted by 50 days. Even at the observation layer, the data is already a trade-off between sky clarity and timing.</p>
+<p>Let us first understand what NDVI is. Healthy green leaves soak up red light and bounce back infrared light. Comparing the two gives a greenness score called NDVI—enough to tell a leafy windowsill plant from a bare one, even from orbit, though never enough to tell why a plant looks weak.</p>
 
 <figure>
   <div class="controls" id="fig1-modes">
@@ -151,15 +153,20 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>01 / Real Sentinel-2 observations for Alsace patch_40393 (EPSG:2154, 10 m resolution) and quality-aware cloud screening across 100 PASTIS patches (600 frames).</figcaption>
 </figure>
 
-<p>From the ten Sentinel-2 bands, TerraDune derives seven spectral indices: NDVI, NDWI, NDMI, EVI, NDRE1, NBR and BSI. In feature importance audits, red-edge bands (<code>RED_EDGE_1</code>, <code>RED_EDGE_2</code>) and moisture indices (<code>NDMI</code>, <code>SWIR_1</code>) mattered more than visible greenness alone. Still, none of these indices is a crop label. They are ratios of reflected light.</p>
+<details class="tech-note">
+  <summary>Technical notes: bands, spectral indices &amp; cloud screening</summary>
+  <p>100 stratified PASTIS patches (EPSG:2154, 10 m resolution, 600 frames across 6 timesteps). Quality-aware screening replaced 282/600 frames (47.0%), lowering mean invalid fraction from 19.74% to 0.36% with a 16.33-day mean shift on replaced frames (50 days on patch_40393 pass 1). Seven derived indices: NDVI, NDWI, NDMI, EVI, NDRE1, NBR, BSI; red-edge (RED_EDGE_1/2) and moisture (NDMI, SWIR_1) ranked highest in feature importance.</p>
+</details>
 
-<h2>Trees against a foundation model</h2>
+<h2>Two very different ways to read a map</h2>
 
-<p>To test how much spatial pretraining actually helps on a small labeled dataset, I compared two very different models on the exact same 60 / 20 / 20 stratified split (303,052 valid test pixels in Fold 5, audited for zero spatial overlap in native <code>EPSG:2154</code>).</p>
+<p>To turn light measurements into crop labels, I tested two models on the same set of fields.</p>
 
-<p>The first is a pixel-level LightGBM classifier trained on the ten spectral bands, seven indices and temporal summaries. It sees no neighboring pixels at all. The second is <a href="https://github.com/IBM/terramind">TerraMind 1.0 Small</a>, an Earth observation foundation model from IBM and ESA, fine-tuned on a Tesla T4 GPU with day-of-year attention and weighted cross-entropy.</p>
+<p>The first is LightGBM, a fast decision-tree model that looks at one square—or pixel—at a time. Think of it like guessing what a jigsaw puzzle shows by looking at one piece's color, without seeing the pieces next to it.</p>
 
-<p>Neither model won outright. On pooled Test Fold 5 pixels (M3 preserved checkpoints), LightGBM beat fine-tuned TerraMind in overall accuracy (73.21% vs 70.84%) and pooled macro mIoU (0.3503 vs 0.3013). Yet across the 20 individual test patches, TerraMind beat LightGBM in mean per-patch mIoU (0.2701 vs 0.2430 in M3; in M2's paired bootstrap across the same 20 patches, TerraMind led by +0.0264, 95% CI [0.0045, 0.0485]).</p>
+<p>The second is <a href="https://github.com/IBM/terramind">TerraMind</a>, a foundation model from IBM and the European Space Agency. Pretrained on huge amounts of satellite imagery, it reads the whole neighborhood of shapes at once.</p>
+
+<p>Neither model won cleanly. LightGBM was slightly more accurate across all pixels (73.2% vs 70.8%) and kept sharper edges, but left speckled noise. TerraMind drew cleaner field shapes and was more consistent from patch to patch. When tested on completely unseen regions of France, both dropped sharply.</p>
 
 <figure>
   <div class="controls" id="f2-controls"></div>
@@ -168,17 +175,18 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>02 / Test Fold 5 comparison (303,052 valid pixels across 20 patches, preserved v0.4.0 checkpoints) and 4-fold leave-one-region-out (LORO) generalization.</figcaption>
 </figure>
 
-<p>Looking at field boundaries explains why. LightGBM makes sharper per-pixel decisions (boundary recall 79.29%, boundary F1 0.6351), but it over-fragments fields with salt-and-pepper noise (boundary density ratio 1.71×). TerraMind produces spatially coherent parcels (0.75× boundary density), at the cost of rounding corners and missing thin strips.</p>
+<details class="tech-note">
+  <summary>Technical notes: Test Fold 5 &amp; 4-fold LORO benchmarks</summary>
+  <p>60/20/20 stratified split (303,052 valid test pixels in Fold 5, audited for zero spatial overlap in EPSG:2154). M3 preserved v0.4.0 checkpoints: LightGBM 73.21% OA, 0.3503 macro mIoU, 0.2430 per-patch mIoU, 0.6351 boundary F1 (1.71× density); TerraMind 1.0 Small (fine-tuned on Tesla T4 with DOY attention) 70.84% OA, 0.3013 macro mIoU, 0.2701 per-patch mIoU, 0.5049 boundary F1 (0.75× density). In M2 paired bootstrap across the 20 patches, TerraMind led by +0.0264 (95% CI [0.0045, 0.0485]). M2 4-fold LORO macro mIoU: 0.2167 (LightGBM) vs 0.2171 (TerraMind).</p>
+</details>
 
-<p>When both models were tested on completely unseen French regions in 4-fold leave-one-region-out (LORO) evaluation, both degraded sharply: macro mIoU fell to 0.2167 for LightGBM and 0.2171 for TerraMind. A 60-patch training set does not magically generalize across climates, even with a foundation model backbone.</p>
+<h2>Knowing when to say "I do not know"</h2>
 
-<h2>Agreement, uncertainty and abstention</h2>
+<p>If two friends look at a blurry photo and agree it is a dog, they are usually right. If they argue, you should hesitate.</p>
 
-<p>Because LightGBM and TerraMind fail in different ways, their disagreement turns out to be a strong signal. Across all 303,052 valid pixels in Test Fold 5, the two models agreed on 73.69% of pixels and disagreed on 26.31%.</p>
+<p>The same pattern showed up here. On the 74% of pixels where LightGBM and TerraMind agreed, they were right 84.5% of the time. Where they disagreed, accuracy fell to 49%—basically a coin flip.</p>
 
-<p>When they agreed, accuracy was 84.48%. When they disagreed, accuracy collapsed to 49.00%.</p>
-
-<p>I froze a simple uncertainty-gated router on Validation Fold 4—with zero tuning on Test Fold 5—that blends both models by per-class F1 capability and abstains whenever predictive entropy exceeds 0.72, top probability falls below 0.35, or Jensen-Shannon divergence exceeds 0.25. Abstained pixels are written as an explicit sentinel value (<code>255</code>) rather than a forced guess.</p>
+<p>So TerraDune combines both models and lets the system stay quiet when uncertainty or disagreement is high. Leaving the hardest 22% of pixels unlabeled lifts accuracy on the rest to 83%.</p>
 
 <figure>
   <div class="controls" id="f3-layers"></div>
@@ -206,13 +214,16 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>03 / Left: real pixel-level maps for patch_40393 (90.96% model agreement, 7.97% abstention). Right: cumulative accuracy-versus-coverage curve derived from the 9 populated empirical calibration bins (of 10) in Test Fold 5 (303,052 pixels).</figcaption>
 </figure>
 
-<p>At full coverage, the combined router already beats both individual models (75.15% accuracy, 0.3531 macro mIoU, ECE 0.0616). Allowing it to abstain on 21.58% of pixels lifts accepted accuracy to 82.96% and macro mIoU to 0.4358. Saying "I do not know" on the hardest fifth of the map buys nearly eight points of accuracy.</p>
+<details class="tech-note">
+  <summary>Technical notes: frozen uncertainty-gated router</summary>
+  <p>Router weights and gates were frozen on Validation Fold 4 (zero tuning on Test Fold 5): per-class F1 blending, abstaining to sentinel 255 when predictive entropy H &gt; 0.72, max probability &lt; 0.35, or Jensen-Shannon divergence JSD &gt; 0.25. Full-coverage Test Fold 5: 75.15% OA, 0.3531 macro mIoU, ECE 0.0616. Selective accepted (78.42% coverage, 237,654 pixels): 82.96% OA, 0.4358 macro mIoU. Agreement pixels (73.69%): 84.48% OA; disagreement (26.31%): 49.00% OA.</p>
+</details>
 
-<h2>Four kinds of information in DuckDB</h2>
+<h2>Keeping facts separate from guesses</h2>
 
-<p>Once a system combines satellite frames, derived indices, neural predictions and physical simulations, the main engineering risk is letting a guess quietly pass as a measurement.</p>
+<p>Mix satellite photos, AI labels and simulations, and a guess can easily look like a fact.</p>
 
-<p>TerraDune stores all patch state in a local DuckDB database backed by GeoParquet, with SHA-256 artifact digests and strict provenance tags. Every record belongs to exactly one of four categories: <code>Observed</code>, <code>Derived</code>, <code>AI-Estimated</code> or <code>Simulated</code>.</p>
+<p>This is where DuckDB comes in. DuckDB is a fast database stored in a single local file, organized here like a lab notebook with four colored tabs: raw measurements, simple math, AI guesses, and simulations. You can read across tabs, but a guess never gets copied onto the measurements page.</p>
 
 <figure>
   <svg id="f4-svg" viewBox="0 0 600 300" role="img" aria-label="Four strictly separated evidence categories linked through DuckDB spatiotemporal memory"></svg>
@@ -220,13 +231,18 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>04 / Provenance separation inside TerraDune. Downstream layers reference upstream artifacts by ID, but cannot upgrade an estimate into an observation.</figcaption>
 </figure>
 
-<p>DuckDB turned out to be a practical fit for spatiotemporal memory. In the M3 benchmark, querying patch history, lineage registries and cutoff-filtered views took milliseconds locally with zero database server, while keeping every artifact hashable and reproducible.</p>
+<details class="tech-note">
+  <summary>Technical notes: DuckDB + GeoParquet lineage</summary>
+  <p>Every artifact in DuckDB carries a strict provenance tag (Observed, Derived, AI-Estimated, or Simulated), a SHA-256 digest, and timestamps (acquisition_date, observation_cutoff_date, available_at) backed by GeoParquet files.</p>
+</details>
 
-<h2>Simulating a crop with WOFOST</h2>
+<h2>Growing a virtual field</h2>
 
-<p>Optical satellites see the canopy from above, not the roots below. To test whether physical crop modeling adds useful structure, I coupled <a href="https://pcse.readthedocs.io/">PCSE / WOFOST 7.2</a> to 365 days of real 2019 <a href="https://power.larc.nasa.gov/">NASA POWER</a> daily agroclimatology for Alsace <code>patch_40393</code> (48.01°N, 7.38°E).</p>
+<p>Satellites only see leaves from above—never roots, soil moisture or a dry July.</p>
 
-<p>On <code>patch_40393</code>, the frozen router estimated 38.1% Corn among accepted pixels. TerraDune treats that strictly as an AI-estimated crop presence, never as a verified farmer declaration, and runs four deterministic historical reconstructions using a reference grain maize cultivar (<code>Grain_maize_201</code>): a potential baseline, a medium-loam water-limited reference, a 15-day late sowing scenario, and a sandy-loam soil sensitivity run (<code>EC2</code> sandy loam with 80 cm rooting depth vs 100 cm).</p>
+<p>To look underground, I connected <a href="https://pcse.readthedocs.io/">WOFOST</a>, a physics-based crop simulator, to real 2019 <a href="https://power.larc.nasa.gov/">NASA weather data</a> for our Alsace patch. Like a flight simulator for plants, you give it daily sunlight, temperature, rain and a soil type, and it grows virtual corn day by day.</p>
+
+<p>I ran four "what-if" scenarios. Relying only on rain or planting 15 days late barely changed the simulated harvest. Switching to sandier soil dropped it by 24%. Because we cannot see soil texture from space, a simulation is a useful thought experiment, not a measured harvest.</p>
 
 <figure>
   <div class="controls" id="f5-vars"></div>
@@ -242,15 +258,16 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>05 / Recorded 2019 WOFOST 7.2 daily trajectories for patch_40393 (0.00 cm water-balance residual, exact deterministic replay). On LAI view, right axis plots observed patch-mean Sentinel-2 NDVI (all crops; Corn is 38.1% of accepted pixels). Uncalibrated reconstructions—not measured harvest yields.</figcaption>
 </figure>
 
-<p>Switching from potential production (11,504.5 kg/ha) to the water-limited medium-loam reference reduces final storage organ weight by only −1.90% (11,285.9 kg/ha). Relative to that water-limited reference, delaying sowing by 15 days shifts it by −2.73% (10,977.4 kg/ha), while changing the assumed soil and rooting profile to sandy loam drops it by −24.05% (8,571.4 kg/ha, a 2.7-tonne drop across a 2.9-tonne total scenario span).</p>
+<details class="tech-note">
+  <summary>Technical notes: WOFOST 7.2 scenarios &amp; NASA POWER forcing</summary>
+  <p>patch_40393 (48.01°N, 7.38°E; AI-estimated 38.1% Corn among accepted pixels, treated as estimate, not farmer declaration). Reference cultivar Grain_maize_201, 365 days 2019 NASA POWER daily weather (0.5°×0.625° MERRA-2 meteorology, 1.0° CERES solar irradiance). Final TWSO: potential_baseline 11,504.5 kg/ha; water_limited_reference (EC3 medium loam, 100 cm) 11,285.9 kg/ha (−1.90%); sowing_date_sensitivity_late (+15d) 10,977.4 kg/ha (−2.73% vs WLP ref); soil_sensitivity_sandy_loam (EC2 sandy loam, 80 cm) 8,571.4 kg/ha (−24.05% vs WLP ref, 2.71 t/ha drop; 2.93 t/ha 4-scenario span). Water-balance residual: 0.00 cm; exact deterministic replay.</p>
+</details>
 
-<p>That 2.7-tonne swing from an unobserved soil profile is why TerraDune refuses to call a simulation output a yield measurement. Without field-level soil texture, cultivar and irrigation records, a physical simulator explores plausible trajectories; it does not certify a harvest.</p>
+<h2>No peeking into the future</h2>
 
-<h2>Time travel and historical cutoffs</h2>
+<p>Testing a mid-season system with data from later in the year is like guessing June's weather while peeking at August's newspaper. In data science, that bug is called lookahead.</p>
 
-<p>A common failure in geospatial backtesting is accidental lookahead: asking what a system knew in June while quietly letting it read August satellite passes or December weather.</p>
-
-<p>Every artifact in TerraDune carries both its measurement date and a causal availability timestamp (<code>available_at</code> and <code>observation_cutoff_date</code>). In the recorded mid-season cutoff audit (<code>as_of_date = 2019-06-30</code>, dossier <code>dos_209b3c09871979de</code>), DuckDB returned zero observed, zero AI-estimated and zero simulated rows because the screened multi-temporal bundle was only finalized after the August 28 pass and full-year weather ran through December 31. The reasoner cannot cite what was not yet causally available.</p>
+<p>Every record carries a cutoff date showing when it became available. Ask what TerraDune knew on June 30, 2019, and DuckDB hides the August map and full-year simulation, reporting insufficient evidence.</p>
 
 <figure>
   <div class="controls" id="f6-cutoffs"></div>
@@ -259,13 +276,16 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>06 / Causal cutoff isolation for patch_40393. Select a cutoff date or click any timeline event to inspect acquisition timing versus causal dossier availability.</figcaption>
 </figure>
 
-<h2>Reasoning without an LLM</h2>
+<details class="tech-note">
+  <summary>Technical notes: causal cutoff isolation</summary>
+  <p>DuckDB queries enforce acquisition_date &lt;= as_of_date AND observation_cutoff_date &lt;= as_of_date AND available_at &lt;= as_of_date. At as_of_date = 2019-06-30 (recorded dossier dos_209b3c09871979de), DuckDB returns 0 observed, 0 AI-estimated, and 0 simulated rows (status: insufficient_evidence) because the screened 6-frame bundle completes on 2019-08-28 and WOFOST forcing runs through 2019-12-31.</p>
+</details>
 
-<p>It is tempting to put a large language model on top of a database like this and let it write agronomic summaries. I deliberately did not.</p>
+<h2>Rules instead of a chatbot</h2>
 
-<p>TerraDune's System 2 layer is a deterministic Python reasoner (<code>DeterministicAgriculturalReasoner</code>). It reads the DuckDB records for a patch, assembles a structured <code>EvidenceDossier</code> in 11.67 ms, attaches exact artifact IDs to every claim, and enforces explicit negative rules against overclaiming.</p>
+<p>It is tempting to put a large language model on top of this database and let it write friendly summaries. I chose not to.</p>
 
-<p>Across 20 test patches in M3, the reasoner generated 20/20 schema-valid dossiers with 1.0 citation completeness and rejected 100/100 unsupported hypotheses. On <code>patch_40393</code> with WOFOST coupled, it emitted 11 active claims and rejected all five unsupported test hypotheses.</p>
+<p>Instead, TerraDune uses fixed rules—more like a strict referee with a rulebook than a storyteller. It checks the database, ties every claim to an exact record ID, and rejects anything satellite data cannot prove, like leaf disease or nitrogen shortage.</p>
 
 <figure>
   <div class="controls">
@@ -277,11 +297,14 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>07 / Actual claims, IDs and rejected hypotheses from patch_40393_full_dossier.json (SHA-256 verified, 11.67 ms deterministic execution, zero LLM calls).</figcaption>
 </figure>
 
-<p>An LLM could certainly paraphrase these dossiers into friendlier prose later. Keeping the reasoning itself deterministic means the guardrails cannot be talked out of rejecting a disease diagnosis from an NDVI dip.</p>
+<details class="tech-note">
+  <summary>Technical notes: deterministic System 2 evaluation</summary>
+  <p>DeterministicAgriculturalReasoner runs in 11.67 ms with zero LLM calls. Across 20 Test Fold 5 patches in M3: 20/20 schema-valid dossiers, 1.0 citation completeness and claim traceability, 100/100 unsupported hypotheses rejected. On patch_40393 with WOFOST coupled: 11 active claims and 5/5 unsupported hypotheses rejected (hyp_592f0274, hyp_b009c227, hyp_ec45a959, hyp_c00e2fff, hyp_fe0c7416).</p>
+</details>
 
-<h2>The digital twin and what remains unsolved</h2>
+<h2>A 3D map, and what is still missing</h2>
 
-<p>To make these layers inspectable without running Python, TerraDune exports a static bundle of rasters, trajectories and dossiers into a React and MapLibre GL JS viewer draped over <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrarium</a> elevation tiles. Ground truth labels are excluded from the exported bundle so the viewer behaves like a real inference environment.</p>
+<p>Finally, TerraDune packs those maps, growth curves and reports into an interactive 3D viewer in the browser. The answer keys are left out on purpose, so it behaves like a real system facing an unknown field.</p>
 
 <figure>
   <div class="controls" id="f8-modes"></div>
@@ -292,11 +315,9 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <figcaption>08 / Real screenshots from the deployed TerraDune v1.0.0 digital twin (<a href="https://terradune.vercel.app">terradune.vercel.app</a>). Switch views to inspect Explorer, True Color, Research Dossier and Cutoff Isolation modes.</figcaption>
 </figure>
 
-<p>TerraDune is a research prototype, and its limits are straightforward. The ML benchmarks cover 100 stratified patches rather than all 2,433 PASTIS patches, and PASTIS spans only a single agricultural year, so cross-year temporal holdout is not possible. Because the preserved M2 checkpoints were trained across all four French regions, M3 regional LORO evaluation is explicitly marked unavailable rather than faked with in-region weights.</p>
+<p>TerraDune is still a prototype with clear limits. It tests 100 patches from one year rather than all 2,433 in PASTIS, and the combined model could not be fairly tested on unseen regions because its pieces had already seen all four. The crop simulator also runs on just one patch using coarse weather grids instead of a local rain gauge.</p>
 
-<p>The physical simulation has clear boundaries too. WOFOST is coupled to a single hero patch under assumed soil and cultivar parameters, and NASA POWER weather is gridded reanalysis (0.5° × 0.625° meteorology, 1.0° solar irradiance), not a field weather station.</p>
-
-<p>Building the pipeline end to end changed how I think about geospatial AI. Getting a model to label a 10-meter pixel is the easy part. Knowing when two models disagree, refusing to guess on the ambiguous fifth of the map, and keeping measured reflectance separate from simulated yield is what makes a machine's knowledge of a field honest.</p>
+<p>The lesson turned out simpler than I expected. Getting a machine to label a pixel is easy. Teaching it to show its work, separate a guess from a measurement, and stay quiet when it is unsure is the real work.</p>
 
 <hr>
 <footer>

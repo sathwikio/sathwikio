@@ -65,3 +65,18 @@
 - Figure 6's left-shaded rectangle is labeled `CAUSALLY AVAILABLE (0)` at `as_of 2019-06-30` while containing hollow rings for acquired-but-gated passes; the bottom key and readout explain the distinction clearly.
 - Scrubbing Figure 5 past `2019-09-01` (maturity DOY 244 for 3 of 4 scenarios) holds the `09-01` final value for those three mature scenarios.
 - Figure 8's four `1440×900` JPEGs average ~325 KB each (only the initial view loads eagerly via `loading="lazy"`).
+
+---
+
+## 5. Editorial Refinement Cycles (Beginner Comprehension & Conciseness)
+
+### Word Count Comparison
+- **Original published main prose:** `1,638 words` (35 paragraphs)
+- **Flatfish reference essay main prose:** `666 words` (25 paragraphs)
+- **Editorial Cycle 1:** `1,099 words` (`-32.9%`) — introduced plain-English explanations, everyday analogies, and expandable `<details class="tech-note">` blocks for detailed metrics/configurations while preserving all 8 figures untouched.
+- **Editorial Cycle 2:** `979 words` (`-40.2%`) — independent beginner-comprehension audit replaced remaining ML/GIS jargon (`split of fields`, `ESA`, `rain-fed`, `sandy loam`, `rasters`, `dossiers`, `ground-truth`), fixed pronoun drift (`I` throughout), fixed the June/August lookahead analogy, clarified `24%` soil drop without ambiguous tonne units, and rewrote the limitations block in plain English.
+- **Editorial Cycle 3 (Published):** `939 words` (`-42.7%`) — tightened sentence rhythm and transitions to match Flatfish's conversational pacing.
+
+### Editorial Verification
+- **Playwright (`editorial_final`):** `0` console errors, `0` failed requests, `0` broken images, `0px` horizontal overflow across `desktop-dark` (`1280×900`), `desktop-light` (`1280×900`), `mobile-dark` (`390×844`), and `mobile-light` (`390×844`). All 8 interactive figures and 41 interactive controls verified functional.
+- **Scientific accuracy preserved:** All exact metrics, bootstrap CIs, calibration thresholds, WOFOST deltas, causal cutoff queries, and dossier IDs remain intact inside the interactive figures and 7 expandable `<details class="tech-note">` sections.
