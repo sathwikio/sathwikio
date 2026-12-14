@@ -24,7 +24,7 @@ Based in Toronto, Canada &nbsp;·&nbsp; [Writing](https://sathwikio.github.io/sa
   <a href="https://www.snowflake.com/"><img src="https://cdn.simpleicons.org/snowflake/29B5E8" width="32" height="32" alt="Snowflake" title="Snowflake" /></a>&nbsp;&nbsp;
   <a href="https://spark.apache.org/"><img src="https://cdn.simpleicons.org/apachespark/E25A1C" width="32" height="32" alt="Apache Spark" title="Apache Spark" /></a>&nbsp;&nbsp;
   <a href="https://delta.io/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/delta-io/delta/master/docs/src/assets/delta-lake-logo-dark.svg" /><img src="https://raw.githubusercontent.com/delta-io/delta/master/docs/src/assets/delta-lake-logo-light.svg" height="32" alt="Delta Lake" title="Delta Lake" /></picture></a>&nbsp;&nbsp;
-  <a href="https://www.getdbt.com/"><img src="https://go-skill-icons.vercel.app/api/icons?i=dbt" width="32" height="32" alt="dbt" title="dbt" /></a>&nbsp;&nbsp;
+  <a href="https://www.getdbt.com/"><img src="https://api.iconify.design/logos/dbt-icon.svg" width="32" height="32" alt="dbt" title="dbt" /></a>&nbsp;&nbsp;
   <a href="https://airflow.apache.org/"><img src="https://go-skill-icons.vercel.app/api/icons?i=airflow" width="32" height="32" alt="Apache Airflow" title="Apache Airflow" /></a>&nbsp;&nbsp;
   <a href="https://duckdb.org/"><img src="https://cdn.simpleicons.org/duckdb/EAB308" width="32" height="32" alt="DuckDB" title="DuckDB" /></a>&nbsp;&nbsp;
   <a href="https://www.python.org/"><img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" width="32" height="32" alt="Python" title="Python" /></a>&nbsp;&nbsp;
