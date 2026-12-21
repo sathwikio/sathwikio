@@ -4,6 +4,18 @@
 
 Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp;·&nbsp; [Writing](https://sathwikio.github.io/sathwikio/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) &nbsp;·&nbsp; [Email](mailto:sathwik.golamari8@gmail.com)
 
+## Selected projects
+
+- **[Grocery Intelligence Index (GII)](https://github.com/sathwikio/GII-Grocery-Intelligence-Index)** — PySpark and Delta Lake pipeline for Statistics Canada grocery price surveys. Enforces schema and quality checks, quarantines invalid records and calculates month-over-month price movements. [Demo](https://gii-grocery-intelligence-index-ssg.streamlit.app/).
+- **[Insurance Data Reliability Control Room](https://github.com/sathwikio/insurance-data-reliability-control-room)** — Reproducible prototype for batch pipeline reliability. Python computes deterministic data-quality metrics; TypeSafe AI Jev assigns bounded operational labels. A validated join produces the analytics table.
+- **[TerraDune — Agricultural Digital Twin & Python Library](https://github.com/sathwikio/terradune)** — Geospatial research library linking satellite observations, crop predictions and growth simulations to their sources. Agronomic validation remains open; crop simulations are uncalibrated. [Demo](https://terradune.vercel.app/).
+- **[Diraffe — SQL Structural Verification](https://github.com/sathwikio/diraffe)** — Offline structural verification for a narrow subset of SQLite SELECT statements. Produces review receipts; does not prove query safety or correctness.
+- **[RocketTurtle — Repository Understanding](https://github.com/sathwikio/rocketturtle)** — Maps repository signals, inspects file context, checks proposed change plans and provides targeted verification steps. Native WebMCP and external agent verification remain open. [Demo](https://rocketturtle.vercel.app).
+- **[Command-Guard (digest)](https://github.com/sathwikio/Command-Guard)** — Go terminal wrapper that classifies shell commands by risk and requests approval before execution. A pedagogical guardrail, not a sandbox or firewall.
+- **[ResumeFit](https://github.com/sathwikio/resumefit)** — Fork-based resume and job-description comparison with a weighted rubric, evidence review and contact redaction heuristics. Uses Perplexity Decider through OpenRouter; intended for manual review.
+
+[TerraDune on PyPI](https://pypi.org/project/terradune/). See the [portfolio](https://sathwik-pw.vercel.app/) for project demonstrations.
+
 ## Certifications
 
 - **[Microsoft Certified: Fabric Data Engineer Associate (DP-700)](https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/)** — *Implementing Data Engineering Solutions Using Microsoft Fabric*
