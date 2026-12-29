@@ -25,9 +25,9 @@ These are public project demonstrations. They are not claims of independent prod
 
 ## More engineering work
 
-- **[Diraffe](https://github.com/sathwikio/diraffe):** Offline structural checks for a limited set of SQLite SELECT statements; not a proof of query safety.
+- **[Diraffe](https://github.com/sathwikio/diraffe):** Offline structural checks for a limited set of SQLite SELECT statements; not a proof of query safety or correctness.
 - **[RocketTurtle](https://github.com/sathwikio/rocketturtle):** Repository inspection, change-surface analysis and verification suggestions. [Demo](https://rocketturtle.vercel.app/). Native WebMCP and external agent verification remain open.
-- **[Command-Guard](https://github.com/sathwikio/Command-Guard):** A Go CLI that requests approval for risky shell commands. A review guardrail, not a sandbox.
+- **[Command-Guard](https://github.com/sathwikio/Command-Guard):** A Go CLI that classifies shell commands by risk and requests approval before execution. A pedagogical guardrail, not a sandbox or firewall.
 - **[ResumeFit](https://github.com/sathwikio/resumefit):** An assisted resume-to-job-description review tool with documented scoring and privacy limits.
 - **[HyperForm](https://github.com/sathwikio/hyperform):** A single-file WebGL and Web Audio experiment. [Live demo](https://hyperform-five.vercel.app/).
 
