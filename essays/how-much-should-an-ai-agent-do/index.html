@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A controlled experiment in reducing AI agent overhead through deterministic tool selection.">
+<title>How much should an AI agent do? | Kestrel</title>
+<link rel="icon" href="data:,">
+<style>
+
+:root{--bg:#f7f5ed;--fg:#252820;--muted:#70695f;--line:#d8d3c7;--accent:#a46136;--surface:#fdfbf5;--surface2:#f0ece1;--active:#efe0d1;--before:#8c8a80;--after:#a46136;--control:#557b76;--negative:#a84930;color-scheme:light}
+html[data-theme=dark]{--bg:#30302e;--fg:#f7f5ed;--muted:#c1bbb0;--line:#53514c;--accent:#c48b60;--surface:#383734;--surface2:#272624;--active:#594639;--before:#858481;--after:#d29a71;--control:#84b4aa;--negative:#e79a81;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.72 Georgia,'Times New Roman',serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:35px 25px 90px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.05;letter-spacing:-.045em;font-weight:500;margin:36px 0 18px}
+h2{font-size:30px;line-height:1.2;font-weight:500;letter-spacing:-.025em;margin:58px 0 20px}
+p{margin:19px 0}a{color:var(--accent);text-underline-offset:3px}
+.meta,figcaption,button,.readout,nav,.label,.chart,.stats,.diagram,summary,.qual{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.meta{color:var(--muted)}.dek{font-size:23px;line-height:1.4;color:var(--muted)}
+nav{border-bottom:1px solid var(--line);padding:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.nav-right{display:flex;align-items:center;gap:16px}
+button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:7px 11px;cursor:pointer;border-radius:3px;min-height:34px}
+button[aria-pressed=true]{background:var(--active);color:var(--fg);border-color:var(--accent)}
+#theme-toggle{font:16px/1 system-ui;padding:5px 10px}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+figure{margin:36px 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+figcaption{color:var(--muted);margin-top:13px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.readout{margin-top:12px;color:var(--muted);min-height:24px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0 0}.stat{border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--surface)}.stat b{font:29px/1.2 Georgia,serif;color:var(--accent);display:block;margin:0 0 5px;white-space:nowrap}.stat span{color:var(--muted)}
+.qual{color:var(--muted);margin:10px 0 20px}
+.chart{padding:5px 0}.chart h3{font:600 13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0 0 4px;color:var(--fg)}.sub{color:var(--muted);margin-bottom:16px}
+.barrow,.pair{display:grid;grid-template-columns:126px minmax(0,1fr) 75px;gap:10px;align-items:center;margin:12px 0}
+.barbase{height:18px;background:var(--surface2);border:1px solid var(--line);border-radius:3px;overflow:hidden}.bar{height:100%;background:var(--after);border-radius:2px;transition:width .45s cubic-bezier(.22,1,.36,1),background .25s ease}
+.bar.native{background:var(--before)}.bar.negative{background:var(--negative)}
+.value{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);margin:12px 0}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--after)}.swatch.native{background:var(--before)}.swatch.negative{background:var(--negative)}
+.pair .barbase{height:10px}.pair .barbase+.barbase{margin-top:5px}.pair .value{color:var(--accent)}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center}.node{padding:12px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);text-align:center;min-height:72px;color:var(--fg)}.node small{display:block;color:var(--muted);margin-top:5px;font-size:11px}.arrow{text-align:center;color:var(--muted)}
+.callout{margin:20px 0 8px;padding:5px 0 5px 14px;border-left:2px solid var(--accent);color:var(--muted)}
+section>.callout{margin:28px 0;padding:6px 0 6px 20px;font-size:25px;line-height:1.4;font-style:italic;color:var(--fg)}
+.chart-detail{min-height:3em;margin:14px 0 0;padding:9px 0 0;border-top:1px solid var(--line);font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)}
+[data-detail][tabindex]{cursor:pointer;border-radius:3px;padding:5px 4px;margin-left:-4px;margin-right:-4px;transition:background .2s ease,box-shadow .2s ease}
+[data-detail][tabindex]:hover,[data-detail][tabindex]:focus-visible,[data-detail][aria-pressed=true]{background:var(--active);box-shadow:0 0 0 1px var(--accent)}
+[data-detail][tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.motion .reveal-figure{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.motion .reveal-figure.is-visible,.motion .reveal-figure:focus-within{opacity:1;transform:none}
+.motion .reveal-figure .bar{transform:scaleX(0);transform-origin:left center;transition:transform 1s cubic-bezier(.22,1,.36,1),width .45s cubic-bezier(.22,1,.36,1),background .25s ease;transition-delay:var(--delay,0ms),0ms,0ms}
+.motion .reveal-figure.is-visible .bar,.motion .reveal-figure:focus-within .bar{transform:scaleX(1)}
+.motion .reveal-figure .node{opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--delay,0ms)}
+.motion .reveal-figure.is-visible .node,.motion .reveal-figure:focus-within .node{opacity:1;transform:none}
+footer{font-size:15px;color:var(--muted);line-height:1.6}.sources ul{padding-left:20px}
+@media(max-width:620px){main{padding:22px 18px 64px}body{font-size:18px}h2{margin-top:42px;font-size:26px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:8px}.stat b{font-size:25px}.nav-right{gap:8px}.dek{font-size:21px}.barrow,.pair{grid-template-columns:98px minmax(0,1fr) 59px;gap:7px}.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.motion .reveal-figure,.motion .reveal-figure .bar,.motion .reveal-figure .node{opacity:1;transform:none;transition:none!important}.bar{transition:none}}
+@media print{html{--bg:#fff;--fg:#252820;--muted:#70695f;--line:#d8d3c7;--accent:#a46136;--surface:#fdfbf5;--surface2:#f0ece1;--before:#8c8a80;--after:#a46136;color-scheme:light}html[data-theme=dark]{--bg:#fff;--fg:#252820;--muted:#70695f;--line:#d8d3c7;--surface:#fdfbf5;--surface2:#f0ece1;--accent:#a46136;--before:#8c8a80;--after:#a46136;color-scheme:light}main{padding:20px}figure,.stats{break-inside:avoid}.motion .reveal-figure,.motion .reveal-figure .bar,.motion .reveal-figure .node{opacity:1;transform:none;transition:none!important}#theme-toggle,.chart-detail,.controls{display:none}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("sathwik-theme")==="light"?"light":"dark"}catch(e){}</script></head>
+<body><main>
+<nav><a href="https://sathwikio.github.io/sathwikio/" style="text-decoration:none;font-weight:bold">sathwik.</a><div class="nav-right"><a href="https://github.com/sathwikio/kestrel">Kestrel ↗</a><button type="button" id="theme-toggle" aria-label="Switch color theme">☀</button></div></nav>
+<h1>How much should an AI agent do?</h1>
+<p class="dek">I ran 30 controlled tests with one model to find out if an AI agent could do the same work with fewer tokens, without calling another model.</p>
+<p class="meta">Sathwik Golamari · December 2026</p><hr>
+<div class="stats" aria-label="Fixed-model pilot results"><div class="stat"><b>−19.6%</b><span>Total tokens</span></div><div class="stat"><b>−9.4%</b><span>Recorded cost</span></div><div class="stat"><b>−12.8%</b><span>Wall time</span></div><div class="stat"><b>30/30</b><span>Correct runs</span></div></div>
+<p class="qual">Fixed DeepSeek evaluation, five synthetic tasks, three repetitions per arm. Changes use sums of per-task medians. Preliminary results, not general savings guarantees.</p>
+<article>
+<section id="question">
+
+<p>While I used OpenCode on my phone, I watched the tool counter go up. I could see how many calls the agent made. But were all those calls necessary?</p>
+<p>Could the same model finish the same task with less context and fewer tool calls? I did not want to change the model, provider or coding agent. I wanted to change only the information the model receives.</p>
+<p>That question led me to build Kestrel, an open-source plugin for OpenCode. My goal is not to reduce tool calls at any cost. I want to know which calls are worth making and which results the model needs.</p>
+</section>
+<section id="measurement">
+<h2>Measure first</h2>
+<p>At first, I thought repeated tool calls caused most of the waste. I reviewed my recent sessions without changing them. Many repeated calls returned new information, such as render progress or a change in a browser. A repeated call is not always a wasted call.</p>
+<p>I noticed another problem. As a session grew, the model received more context and larger tool results. Even useful tool calls could return more information than the model needed for its next step.</p>
+<p>That changed my approach. I started with local telemetry to measure resource use and two independent modules to test possible improvements.</p>
+<figure><div class="chart"><h3>Two distinct intervention points</h3><p class="sub">The model and provider remain unchanged.</p><div class="flow"><div class="node">Tool catalog<small>Rank available tools</small></div><div class="arrow" aria-hidden="true">→</div><div class="node">Existing AI agent<small>Choose and execute tools</small></div><div class="arrow" aria-hidden="true">→</div><div class="node">Tool output<small>Rank and retain lines</small></div></div><div class="callout">Metadata telemetry observes both stages. Each module can operate independently, and optimization is off by default.</div></div><figcaption>01 / Tool selection happens before the model acts. Output selection happens after a tool runs.</figcaption></figure>
+</section>
+<section id="architecture">
+<h2>A smaller tool catalog</h2>
+<p>Kestrel does not call another AI model to rank tools. It uses BM25, Reciprocal Rank Fusion (RRF) and a limited score based on past tool use. With the user's consent, it can show the model a smaller list of tools. OpenCode still controls tool permissions.</p>
+<p>The relevance module uses BM25 to select lines from long tool results. It keeps the original words rather than writing a summary. A separate consent option lets users store and recover the full output. Both modules also have a shadow mode that measures possible changes without applying them.</p>
+<p>I kept the architecture small: TypeScript, Node.js and local JSONL telemetry. The core logic is separate from the OpenCode adapter.</p>
+</section>
+<section id="pilot">
+<h2>The first experiment did not behave as expected</h2>
+<p>I tested five synthetic tasks in four configurations: native OpenCode, decisions only, relevance only, and both modules. I used Fireworks Nexus Auto for this first test. The chart shows the final result for each configuration.</p>
+<figure><div class="chart"><h3>Nexus Auto pilot</h3><div class="controls" id="pilot-controls" hidden><button type="button" data-metric="tokens" aria-pressed="true">Total tokens</button><button type="button" data-metric="calls" aria-pressed="false">Tool calls</button></div><div class="sub" id="pilot-sub">Tokens across five final task cells</div>
+<div class="barrow" data-tokens="386821" data-calls="25" data-detail="386,821 tokens. Baseline; 25 tool calls."><span>Native</span><div class="barbase"><div class="bar native" style="width:96.70525%"></div></div><span class="value">386.8k</span></div>
+<div class="barrow" data-tokens="314278" data-calls="23" data-detail="314,278 tokens. 18.8% fewer than native; 23 tool calls."><span>Decisions</span><div class="barbase"><div class="bar" style="width:78.5695%"></div></div><span class="value">314.3k</span></div>
+<div class="barrow" data-tokens="392734" data-calls="30" data-detail="392,734 tokens. 1.5% more than native; 30 tool calls."><span>Relevance</span><div class="barbase"><div class="bar negative" style="width:98.1835%"></div></div><span class="value">392.7k</span></div>
+<div class="barrow" data-tokens="324679" data-calls="30" data-detail="324,679 tokens. 16.1% fewer than native; 30 tool calls."><span>Both</span><div class="barbase"><div class="bar" style="width:81.16975%"></div></div><span class="value">324.7k</span></div></div><figcaption>02 / Decisions: −18.8%. Relevance: +1.5%. Both: −16.1%. Initial failures on two tasks required repeat runs, and Auto routing confounds the cost and timing comparisons. <a href="https://github.com/sathwikio/kestrel/blob/main/docs/evaluations/nexus-auto-pilot.md">Full pilot results</a>.</figcaption></figure>
+<p>The relevance module reduced individual shell outputs. But total tokens increased when I used it on its own. Tool calls also rose from 25 to 30. Smaller tool outputs did not make the whole session more efficient.</p>
+<p>That result matters to me. An improvement in one part of a system can create more work elsewhere. I turned relevance off for the next test and focused on tool selection.</p>
+</section>
+<section id="fixed">
+<h2>Hold the model fixed</h2>
+<p>Nexus Auto can route requests to different models. I could not tell how much of the first result came from Kestrel and how much came from the routing. For my second test, I selected a fixed DeepSeek V4.1 Flash model (1214, high reasoning effort). I repeated the five tasks three times with and without Kestrel, for 30 runs.</p>
+<p>I used a fresh session and a separate copy of the project for each run. I alternated the test order and checked the output files and exit status, not what the model said it did. The native sessions did not load Kestrel. In the other sessions, I enabled tool selection and telemetry, but not relevance.</p>
+<figure><div class="chart"><h3>Less resource use, same observed correctness</h3><div class="sub">Native = 100% · sum of per-task medians</div><div class="legend"><span><i class="swatch native"></i>Native OpenCode</span><span><i class="swatch"></i>Kestrel decisions</span></div>
+<div class="pairs">
+<div class="pair" data-detail="494,714 → 397,910 tokens. 19.6% reduction."><label>Total tokens</label><div><div class="barbase"><div class="bar native" style="width:100%"></div></div><div class="barbase"><div class="bar" style="width:80.4%"></div></div></div><span class="value">−19.6%</span></div>
+<div class="pair" data-detail="US$0.01553 → US$0.01408. 9.4% reduction."><label>Recorded cost</label><div><div class="barbase"><div class="bar native" style="width:100%"></div></div><div class="barbase"><div class="bar" style="width:90.6%"></div></div></div><span class="value">−9.4%</span></div>
+<div class="pair" data-detail="33.72 → 29.41 seconds. 12.8% reduction."><label>Wall time</label><div><div class="barbase"><div class="bar native" style="width:100%"></div></div><div class="barbase"><div class="bar" style="width:87.2%"></div></div></div><span class="value">−12.8%</span></div>
+<div class="pair" data-detail="32 → 28 calls. 12.5% reduction."><label>Tool calls</label><div><div class="barbase"><div class="bar native" style="width:100%"></div></div><div class="barbase"><div class="bar" style="width:87.5%"></div></div></div><span class="value">−12.5%</span></div>
+</div></div><figcaption>03 / Both arms completed 15/15 runs correctly. Recorded cost is usage metadata, not an invoice. <a href="https://github.com/sathwikio/kestrel/blob/main/docs/evaluations/deepseek-fixed-eval.md">Full methodology and data</a>.</figcaption></figure>
+<p>Kestrel used fewer total tokens in 14 of 15 paired runs. The median dropped for all five tasks. The model saw eight tools instead of 12. The decision hook took a median of two milliseconds per run. Kestrel did not call another model to make those decisions.</p>
+<figure><div class="chart"><h3>Token reduction on every task median</h3><div class="sub">Fixed DeepSeek, relative to native OpenCode · scale 0 to 30%</div>
+<div class="barrow" data-detail="168,361 → 128,758 tokens. 23.5% reduction."><span>Log triage</span><div class="barbase"><div class="bar" style="width:78.3333%"></div></div><span class="value">23.5%</span></div>
+<div class="barrow" data-detail="44,361 → 40,968 tokens. 7.6% reduction."><span>Bug fix</span><div class="barbase"><div class="bar" style="width:25.3333%"></div></div><span class="value">7.6%</span></div>
+<div class="barrow" data-detail="56,668 → 53,342 tokens. 5.9% reduction."><span>Config cleanup</span><div class="barbase"><div class="bar" style="width:19.6667%"></div></div><span class="value">5.9%</span></div>
+<div class="barrow" data-detail="63,221 → 55,213 tokens. 12.7% reduction."><span>Build fix</span><div class="barbase"><div class="bar" style="width:42.3333%"></div></div><span class="value">12.7%</span></div>
+<div class="barrow" data-detail="162,103 → 119,629 tokens. 26.2% reduction."><span>CSV audit</span><div class="barbase"><div class="bar" style="width:87.3333%"></div></div><span class="value">26.2%</span></div>
+</div><figcaption>04 / Per-task medians across three repetitions in each arm. Reductions vary by task; the experiment does not establish a fixed savings rate.</figcaption></figure>
+</section>
+<section id="limits">
+<h2>What I do not know</h2>
+<p>Five synthetic tasks do not represent everyday software engineering. Results still varied with a fixed model. I measured the time the decision hook took, not all plugin overhead. Most of the reported token reduction came from cache reads, which do not necessarily cost the same as fresh input. I report token and cost savings separately.</p>
+<p>Both configurations completed 15 out of 15 runs correctly. I saw no regression in this sample, but that does not prove Kestrel will preserve correctness on every task. I also did not test a model that can reject individual tool calls or rank content by meaning.</p>
+</section>
+<section id="next">
+<h2>What comes next</h2>
+<p>Next, I want to compare my local algorithms with a decision model and an optional specialized relevance model such as Whiskers. Another model adds cost and time. I want to see whether the benefits justify that extra work.</p>
+<p>I also want to test larger, real projects and other fixed models. I want to find out when an optimization helps and when it makes an agent's job harder.</p>
+<p>I released Kestrel v0.1.0 under the Apache-2.0 license as an experimental project. The source code, sanitized results and limitations are public. It works with the existing model and provider, and users can turn each module on or off.</p>
+<div class="callout"><strong>More tool calls don't mean better results.</strong><br>Fewer calls only matter if the work still gets done.</div>
+</section>
+<div class="sources"><strong>Experiment notes and sources</strong><ul>
+<li><a href="https://github.com/sathwikio/kestrel">Kestrel source and installation</a> · <a href="https://github.com/sathwikio/kestrel/releases/tag/v0.1.0">v0.1.0 experimental release</a></li>
+<li><a href="https://github.com/sathwikio/kestrel/tree/main/docs/evaluations">Evaluation methodology and sanitized results</a></li>
+<li>Environment: MacBook Air M5, 24 GB unified memory, macOS 27.3, OpenCode 2.6.7.</li>
+<li>Related reading: <a href="https://fireworks.ai/blog/llm-model-routing-deepswe">Fireworks on model routing and DeepSWE</a>. This article addresses tool selection rather than model routing.</li>
+</ul></div>
+</article><hr><footer><p><a href="https://github.com/sathwikio/kestrel">Kestrel source and benchmarks</a> · <a href="https://github.com/sathwikio/kestrel/releases/tag/v0.1.0">Experimental release</a> · <a href="https://github.com/sathwikio/kestrel/blob/main/LICENSE">Apache-2.0 license</a></p></footer></main>
+<script>
+(function(){
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const figures = Array.from(document.querySelectorAll('figure'));
+  figures.forEach((figure) => {
+    figure.classList.add('reveal-figure');
+    Array.from(figure.querySelectorAll('.bar,.node')).forEach((item, index) => {
+      item.style.setProperty('--delay', Math.min(index * 70, 490) + 'ms');
+    });
+  });
+  if (!reduce && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('motion');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }
+    }, {threshold: 0.12, rootMargin: '0px 0px -16px 0px'});
+    figures.forEach(figure => observer.observe(figure));
+  } else {
+    figures.forEach(figure => figure.classList.add('is-visible'));
+  }
+  document.querySelectorAll('.chart').forEach(chart => {
+    const rows = Array.from(chart.querySelectorAll('[data-detail]'));
+    if (!rows.length) return;
+    const panel = document.createElement('p');
+    panel.className = 'chart-detail';
+    panel.setAttribute('aria-live','polite');
+    const initial = 'Hover, tap or focus a bar to see the exact result.';
+    panel.textContent = initial;
+    chart.appendChild(panel);
+    let selected = null;
+    function show(row) { panel.textContent = row ? row.dataset.detail : initial; }
+    function select(row) {
+      selected = selected === row ? null : row;
+      rows.forEach(item => item.setAttribute('aria-pressed', String(item === selected)));
+      show(selected);
+    }
+    function updateLabel(row) { row.setAttribute('aria-label',row.textContent.trim().replace(/\s+/g,' ') + '. ' + row.dataset.detail); }
+    rows.forEach(row => {
+      row.tabIndex = 0;
+      row.setAttribute('role','button');
+      updateLabel(row);
+      row.setAttribute('aria-pressed','false');
+      row.addEventListener('pointerenter', () => show(row));
+      row.addEventListener('pointerleave', () => show(selected));
+      row.addEventListener('focus', () => show(row));
+      row.addEventListener('blur', () => show(selected));
+      row.addEventListener('click', () => select(row));
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          select(row);
+        } else if (event.key === 'Escape') {
+          selected = null;
+          rows.forEach(item => item.setAttribute('aria-pressed','false'));
+          show(null);
+        }
+      });
+    });
+    const controls = chart.querySelector('#pilot-controls');
+    if (controls) {
+      controls.hidden = false;
+      const buttons = Array.from(controls.querySelectorAll('button'));
+      const base = rows[0];
+      const details = rows.map(row => row.dataset.detail);
+      const sub = chart.querySelector('#pilot-sub');
+      function metric(mode) {
+        buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.metric === mode)));
+        sub.textContent = mode === 'tokens' ? 'Tokens across five final task cells' : 'Tool calls across five final task cells';
+        const max = mode === 'tokens' ? 400000 : 32;
+        rows.forEach((row,index) => {
+          const val = Number(row.dataset[mode]);
+          row.querySelector('.bar').style.width = (val / max * 100) + '%';
+          row.querySelector('.value').textContent = mode === 'tokens' ? (val/1000).toFixed(1)+'k' : String(val);
+          const delta = (val / Number(base.dataset[mode]) - 1) * 100;
+          row.dataset.detail = mode === 'tokens' ? details[index] :
+            val + ' tool calls. ' + (index===0 ? 'Native baseline.' : Math.abs(delta).toFixed(1)+'% '+(delta<0?'fewer':'more')+' than native.');
+          updateLabel(row);
+        });
+        show(selected);
+      }
+      buttons.forEach(button => button.addEventListener('click',()=>metric(button.dataset.metric)));
+    }
+  });
+  const themeButton = document.getElementById('theme-toggle');
+  function syncTheme(){
+    const dark = document.documentElement.dataset.theme === 'dark';
+    themeButton.textContent = dark ? '☀' : '☾';
+    themeButton.setAttribute('aria-label', dark ? 'Switch to paper theme' : 'Switch to charcoal theme');
+  }
+  themeButton.addEventListener('click',()=>{
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try{localStorage.setItem('sathwik-theme',next)}catch(e){}
+    syncTheme();
+  });
+  syncTheme();
+})();
+</script>
+</body></html>
