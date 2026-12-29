@@ -21,4 +21,6 @@ Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp
   <a href="https://powerbi.microsoft.com/"><img src="https://raw.githubusercontent.com/microsoft/PowerBI-Icons/main/SVG/Power-BI.svg" width="32" height="32" alt="Power BI" title="Power BI" /></a>&nbsp;&nbsp;
   <a href="https://www.docker.com/"><img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/docker/docker-original.svg" width="32" height="32" alt="Docker" title="Docker" /></a>&nbsp;&nbsp;
   <a href="https://www.terraform.io/"><img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/terraform/terraform-original.svg" width="32" height="32" alt="Terraform" title="Terraform" /></a>
+  <a href="https://openai.com/codex/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.iconify.design/simple-icons/openai.svg?color=%23FFFFFF" /><img src="https://api.iconify.design/simple-icons/openai.svg?color=%23000000" width="32" height="32" alt="Codex" title="Codex (OpenAI)" /></picture></a>&nbsp;&nbsp;
+  <a href="https://opencode.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/opencode/FFFFFF" /><img src="https://cdn.simpleicons.org/opencode/000000" width="32" height="32" alt="OpenCode" title="OpenCode" /></picture></a>
 </p>
