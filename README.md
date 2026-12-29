@@ -23,4 +23,6 @@ Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp
   <a href="https://www.terraform.io/"><img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/terraform/terraform-original.svg" width="32" height="32" alt="Terraform" title="Terraform" /></a>
   <a href="https://openai.com/codex/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.iconify.design/simple-icons/openai.svg?color=%23FFFFFF" /><img src="https://api.iconify.design/simple-icons/openai.svg?color=%23000000" width="32" height="32" alt="Codex" title="Codex (OpenAI)" /></picture></a>&nbsp;&nbsp;
   <a href="https://opencode.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/opencode/FFFFFF" /><img src="https://cdn.simpleicons.org/opencode/000000" width="32" height="32" alt="OpenCode" title="OpenCode" /></picture></a>
+  <a href="https://claude.ai/"><img src="https://cdn.simpleicons.org/claude" width="32" height="32" alt="Claude" title="Claude" /></a>&nbsp;&nbsp;
+  <a href="https://cursor.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/cursor/FFFFFF" /><img src="https://cdn.simpleicons.org/cursor/000000" width="32" height="32" alt="Cursor" title="Cursor" /></picture></a>
 </p>
