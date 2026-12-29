@@ -1,24 +1,40 @@
 # Sathwik Golamari
 
-**Data Engineer** with 4+ years of production experience building cloud lakehouses, ETL/ELT pipelines, and analytics platforms on **Microsoft Azure**, **Microsoft Fabric**, **Databricks**, **Snowflake**, **PySpark**, **Delta Lake**, **SQL**, **dbt**, and **Apache Airflow** — extended into applied AI, agentic tooling, and geospatial engineering.
+**Data Engineer | Reliable data pipelines, lakehouses and analytics**
 
-Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp;·&nbsp; [Writing](https://sathwikio.github.io/sathwikio/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) &nbsp;·&nbsp; [Email](mailto:sathwik.golamari8@gmail.com)
+Toronto, Canada · [Portfolio](https://sathwik-pw.vercel.app/) · [Writing](https://sathwikio.github.io/sathwikio/) · [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) · [Email](mailto:sathwik.golamari8@gmail.com)
 
-## Selected projects
+I build data systems that turn raw records into trustworthy, usable information. My work focuses on **data quality, PySpark/SQL transformations, reproducible pipelines, lakehouse design and operational reliability**. My core stack includes Microsoft Fabric, Azure, Databricks, Delta Lake and Python. I also develop applied AI and scientific software.
 
-- **[Insurance Data Reliability Control Room](https://github.com/sathwikio/insurance-data-reliability-control-room)** — Reproducible prototype for batch pipeline reliability. Python computes deterministic data-quality metrics; TypeSafe AI Jev assigns bounded operational labels. A validated join produces the analytics table.
-- **[TerraDune — Agricultural Digital Twin & Python Library](https://github.com/sathwikio/terradune)** — Geospatial research library linking satellite observations, crop predictions and growth simulations to their sources. Agronomic validation remains open; crop simulations are uncalibrated. [Demo](https://terradune.vercel.app/).
-- **[Grocery Intelligence Index (GII)](https://github.com/sathwikio/GII-Grocery-Intelligence-Index)** — PySpark and Delta Lake pipeline for Statistics Canada grocery price surveys. Enforces schema and quality checks, quarantines invalid records and calculates month-over-month price movements. [Demo](https://gii-grocery-intelligence-index-ssg.streamlit.app/).
-- **[Diraffe — SQL Structural Verification](https://github.com/sathwikio/diraffe)** — Offline structural verification for a narrow subset of SQLite SELECT statements. Produces review receipts; does not prove query safety or correctness.
-- **[RocketTurtle — Repository Understanding](https://github.com/sathwikio/rocketturtle)** — Maps repository signals, inspects file context, checks proposed change plans and provides targeted verification steps. Native WebMCP and external agent verification remain open. [Demo](https://rocketturtle.vercel.app).
-- **[Command-Guard (digest)](https://github.com/sathwikio/Command-Guard)** — Go terminal wrapper that classifies shell commands by risk and requests approval before execution. A pedagogical guardrail, not a sandbox or firewall.
+## Start here: evidence of my engineering work
 
-[TerraDune on PyPI](https://pypi.org/project/terradune/). See the [portfolio](https://sathwik-pw.vercel.app/) for project demonstrations.
+| Project | Problem and engineering decisions | Proof and limitations |
+| --- | --- | --- |
+| **[Grocery Intelligence Index](https://github.com/sathwikio/GII-Grocery-Intelligence-Index)** | Process Canadian grocery price surveys with PySpark and Delta Lake. Enforce business grain, quarantine rejected records and calculate calendar-correct price changes. | [Pipeline, data contracts and runbook](https://github.com/sathwikio/GII-Grocery-Intelligence-Index#architecture--data-flow) · [Interactive dashboard](https://gii-grocery-intelligence-index-ssg.streamlit.app/) |
+| **[Insurance Data Reliability Control Room](https://github.com/sathwikio/insurance-data-reliability-control-room)** | Separate deterministic pipeline metrics from bounded AI judgments, then validate the final one-to-one join. | [Reproducible offline walkthrough](https://github.com/sathwikio/insurance-data-reliability-control-room#quickstart) · 40 synthetic runs; prototype, not a production deployment. |
+| **[TerraDune](https://github.com/sathwikio/terradune)** | Build a Python library that links satellite features, model predictions and crop simulations to traceable evidence. | [Install and verify](https://github.com/sathwikio/terradune#installation-and-quickstart) · [PyPI package](https://pypi.org/project/terradune/) · Published verification record reports 102 passing Python tests and 93.07% statement coverage. Agronomic validation remains open. |
+
+## What these projects demonstrate
+
+- **Pipeline design:** ingest, validate and transform data across Bronze, Silver and Gold layers; preserve data grain and track source lineage.
+- **Reliability:** reject invalid records, document failure conditions, test deterministic logic and expose operational signals.
+- **Reproducibility:** provide setup instructions, tests, data contracts and clear separation between verified results and assumptions.
+- **Practical AI judgment:** place model decisions beside measured facts and validate their output before downstream use.
+
+These are public project demonstrations. They are not claims of independent production use or commercial impact.
+
+## More engineering work
+
+- **[Diraffe](https://github.com/sathwikio/diraffe):** Offline structural checks for a limited set of SQLite SELECT statements; not a proof of query safety.
+- **[RocketTurtle](https://github.com/sathwikio/rocketturtle):** Repository inspection, change-surface analysis and verification suggestions. [Demo](https://rocketturtle.vercel.app/). Native WebMCP and external agent verification remain open.
+- **[Command-Guard](https://github.com/sathwikio/Command-Guard):** A Go CLI that requests approval for risky shell commands. A review guardrail, not a sandbox.
+- **[ResumeFit](https://github.com/sathwikio/resumefit):** An assisted resume-to-job-description review tool with documented scoring and privacy limits.
+- **[HyperForm](https://github.com/sathwikio/hyperform):** A single-file WebGL and Web Audio experiment. [Live demo](https://hyperform-five.vercel.app/).
 
 ## Certifications
 
-- **[Microsoft Certified: Fabric Data Engineer Associate (DP-700)](https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/)** — *Implementing Data Engineering Solutions Using Microsoft Fabric*
-- **[Nebius Agentic AI Builder Certification](https://academy.nebius.com/)** — *Nebius Academy (Nebius Agentic AI Builder)*
+- [Microsoft Certified: Fabric Data Engineer Associate (DP-700)](https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/)
+- [Nebius Agentic AI Builder Certification](https://academy.nebius.com/)
 
 ---
 
