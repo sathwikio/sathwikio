@@ -1,6 +1,23 @@
-# Sathwik Golamari
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00ADD4,100:7C3AED&height=180&section=header&text=Sathwik%20Golamari&fontSize=44&fontColor=ffffff&animation=twinkling&fontAlignY=36&desc=curiosity%20hacking&descAlignY=58&descSize=18" width="100%" alt="Sathwik Golamari" />
+
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=00ADD4&center=true&vCenter=true&width=700&lines=Data+Engineer+%C2%B7+Lakehouses+%26+Pipelines;Agentic+AI+%C2%B7+Local-first+tools;Geospatial+%C2%B7+Satellite+data+%26+digital+twin;Curiosity+hacking%2C+one+repo+at+a+time" alt="Typing SVG" /></a>
 
 Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp;·&nbsp; [Writing](https://sathwikio.github.io/sathwikio/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) &nbsp;·&nbsp; [Email](mailto:sathwik.golamari8@gmail.com)
+
+<br/><br/>
+
+<img src="https://streak-stats.demolab.com?user=sathwikio&theme=tokyonight&hide_border=true" height="165" alt="GitHub streak" />
+<img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=sathwikio&theme=tokyonight" height="165" alt="Profile summary" />
+
+<br/><br/>
+
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=sathwikio&theme=tokyo-night&hide_border=true" width="100%" alt="Activity graph" />
+
+<img src="https://komarev.com/ghpvc/?username=sathwikio&label=profile%20views&color=00ADD4&style=flat" alt="Profile views" />
+
+</div>
 
 ## Languages and Tools
 
