@@ -6,17 +6,6 @@
 
 Toronto, Canada &nbsp;·&nbsp; [Portfolio](https://sathwik-pw.vercel.app/) &nbsp;·&nbsp; [Writing](https://sathwikio.github.io/sathwikio/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/sathwik-golamari-data/) &nbsp;·&nbsp; [Email](mailto:sathwik.golamari8@gmail.com)
 
-<br/><br/>
-
-<img src="https://streak-stats.demolab.com?user=sathwikio&theme=github-dark&hide_border=true" height="165" alt="GitHub streak" />
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=sathwikio&theme=github_dark" height="165" alt="Profile summary" />
-
-<br/><br/>
-
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=sathwikio&theme=github-dark&hide_border=true" width="100%" alt="Activity graph" />
-
-<img src="https://komarev.com/ghpvc/?username=sathwikio&label=profile%20views&color=1f6feb&style=flat" alt="Profile views" />
-
 </div>
 
 ## Languages and Tools
