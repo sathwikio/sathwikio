@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:1f6feb&height=180&section=header&text=Sathwik%20Golamari&fontSize=44&fontColor=ffffff&animation=twinkling&fontAlignY=36&desc=curiosity%20hacking&descAlignY=58&descSize=18" width="100%" alt="Sathwik Golamari" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:1f6feb&height=180&section=header&text=Sathwik%20Golamari&fontSize=44&fontColor=ffffff&animation=twinkling&fontAlignY=36" width="100%" alt="Sathwik Golamari" />
 
 <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=58a6ff&center=true&vCenter=true&width=700&lines=Data+Engineer+%C2%B7+Lakehouses+%26+Pipelines;Agentic+AI+%C2%B7+Local-first+tools;Geospatial+%C2%B7+Satellite+data+%26+digital+twin;Curiosity+hacking%2C+one+repo+at+a+time" alt="Typing SVG" /></a>
 
